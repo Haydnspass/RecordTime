@@ -17,7 +17,9 @@ if TYPE_CHECKING:
 
 def _beats_to_quarters(score_file: Path) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
     """Monotone (beat, quarter) support points from the score's notes."""
-    import partitura as pt  # noqa: PLC0415
+    from recordtime._compat import import_partitura  # noqa: PLC0415
+
+    pt = import_partitura()
 
     notes = pt.load_score(str(score_file)).note_array()
     beats, idx = np.unique(notes["onset_beat"], return_index=True)
@@ -48,6 +50,9 @@ def run_matchmaker(
         seconds and score position in quarters, ready for
         :func:`recordtime.evaluation.evaluate_follower`.
     """
+    from recordtime._compat import import_partitura  # noqa: PLC0415
+
+    import_partitura()  # before matchmaker imports it, to avoid partitura's downloads
     from matchmaker import Matchmaker  # noqa: PLC0415  (optional dependency)
 
     mm = Matchmaker(

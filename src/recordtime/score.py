@@ -130,7 +130,9 @@ def load_score(path: str | Path) -> Score:
 
     Repeats are not unfolded; positions follow the written score order.
     """
-    import partitura as pt  # noqa: PLC0415  (slow import, only when loading files)
+    from recordtime._compat import import_partitura  # noqa: PLC0415  (slow import)
+
+    pt = import_partitura()
 
     path = Path(path)
     with warnings.catch_warnings():

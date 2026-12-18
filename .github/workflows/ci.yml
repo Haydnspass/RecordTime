@@ -55,6 +55,12 @@ jobs:
         with:
           enable-cache: true
           python-version: ${{ matrix.python }}
+      - name: Install FluidSynth and a General MIDI SoundFont (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libfluidsynth3 fluid-soundfont-gm
+          echo "RECORDTIME_SOUNDFONT=/usr/share/sounds/sf2/FluidR3_GM.sf2" >> "$GITHUB_ENV"
       # The baselines extra (Matchmaker) is skipped automatically on Python 3.14.
       - run: uv sync --all-extras
       - name: Pytest
