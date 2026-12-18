@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# RecordTime: local data, recordings and experiment outputs (never commit audio/scores)
+/data/
+/runs/
+/out/
+*.wav
+*.flac
+junit.xml
+coverage.xml
