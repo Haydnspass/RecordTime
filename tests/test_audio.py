@@ -186,12 +186,29 @@ needs_fluidsynth = pytest.mark.skipif(
 
 
 @needs_fluidsynth
-def test_fluidsynth_renders_on_time():
+def test_fluidsynth_onsets_are_compensated(tmp_path: Path):
+    from recordtime.audio.calibration import note_onset_delay
+    from recordtime.audio.fluid import clear_calibration_cache
+
     soundfont = default_soundfont()
     assert soundfont is not None
-    audio = FluidSynthPiano(soundfont).render(notes_of((0.5, 1.0, 60, 100)), SR)
+    link = tmp_path / soundfont.name  # calibration is cached next to the SoundFont
+    link.symlink_to(soundfont)
+    clear_calibration_cache()
+
+    notes = notes_of((0.5, 0.8, 60, 100), (1.5, 1.8, 40, 70), (2.5, 2.8, 84, 110))
+    piano = FluidSynthPiano(link)
+    audio = piano.render(notes, SR)
+    assert piano.calibration_path.is_file()
     assert np.abs(audio).max() > 0.01
-    assert first_onset_s(audio, SR) == pytest.approx(0.5, abs=0.01)
+    for onset in notes["onset"]:
+        # residual comes from interpolating between velocity layers
+        assert note_onset_delay(audio, SR, float(onset)) == pytest.approx(0.0, abs=0.006)
+
+    raw = FluidSynthPiano(link, onset_delays=None).render(notes, SR)
+    raw_err = [abs(note_onset_delay(raw, SR, float(t))) for t in notes["onset"]]
+    comp_err = [abs(note_onset_delay(audio, SR, float(t))) for t in notes["onset"]]
+    assert np.mean(comp_err) <= np.mean(raw_err) + 5e-4
 
 
 def test_fluidsynth_missing_soundfont(tmp_path: Path):

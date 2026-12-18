@@ -33,7 +33,10 @@ Data and evaluation foundations:
   the ground truth, so labels stay exact:
   - `AdditivePiano`: dependency-free additive synth (inharmonic partials, pitch-dependent
     decay, dampers) with randomizable timbre; fast, used in tests and CI;
-  - `FluidSynthPiano`: sampled pianos from any SoundFont (`.sf2`) via FluidSynth;
+  - `FluidSynthPiano`: sampled pianos from any SoundFont (`.sf2`) via FluidSynth. Each
+    SoundFont's onset delay (note-on to audible sound, per key and velocity) is measured
+    once and cached next to it, and notes are scheduled early by that delay so they
+    sound at their labelled time (median error < 0.3 ms);
   - augmentation: synthetic rooms (RT60, direct-to-reverb ratio), mic EQ and filters,
     coloured background noise at a target SNR, gain. The direct sound is never delayed.
 - **Baselines** (`recordtime.baselines`): reference followers from
@@ -66,6 +69,7 @@ uv run recordtime render out/ --out audio/                        # additive syn
 uv run recordtime render out/ --out audio/ --soundfont piano.sf2  # sampled piano
 ```
 
+Refresh the onset calibration with `uv run recordtime calibrate piano.sf2`.
 SoundFont rendering needs the FluidSynth library (`brew install fluid-synth`) and
 `uv sync --extra render`. Set `RECORDTIME_SOUNDFONT` to skip `--soundfont`.
 

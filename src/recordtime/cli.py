@@ -80,6 +80,10 @@ def render(
     random_timbre: Annotated[
         bool, typer.Option(help="Randomize the additive synth's timbre per file.")
     ] = True,
+    onset_compensation: Annotated[
+        bool,
+        typer.Option(help="Schedule SoundFont notes early by their measured onset delay."),
+    ] = True,
     sample_rate: Annotated[int, typer.Option("--sr", min=8000)] = 22_050,
     fmt: Annotated[str, typer.Option("--format", help="flac or wav.")] = "flac",
     seed: Annotated[int, typer.Option(help="Random seed.")] = 0,
@@ -108,7 +112,9 @@ def render(
     rngs = np.random.default_rng(seed).spawn(len(files))
     for path, rng in zip(files, rngs, strict=True):
         if soundfont is not None:
-            renderer = FluidSynthPiano(soundfont)
+            renderer = FluidSynthPiano(
+                soundfont, onset_delays="auto" if onset_compensation else None
+            )
         else:
             cfg = AdditivePianoConfig.sample(rng) if random_timbre else AdditivePianoConfig()
             renderer = AdditivePiano(cfg, seed=int(rng.integers(2**31)))
@@ -121,6 +127,34 @@ def render(
         )
         out = rendered.save(out_dir / f"{path.stem}.{fmt}")
         typer.echo(f"{out.name}: {rendered.duration:6.1f} s ({rendered.info['renderer']})")
+
+
+@app.command()
+def calibrate(
+    soundfonts: Annotated[list[Path], typer.Argument(exists=True, dir_okay=False)],
+    preset: Annotated[int, typer.Option(help="SoundFont preset.")] = 0,
+    bank: Annotated[int, typer.Option(help="SoundFont bank.")] = 0,
+) -> None:
+    """Measure SoundFont onset delays and cache them next to each SoundFont.
+
+    ``render`` does this automatically on first use; run it to refresh the cache.
+    """
+    import numpy as np  # noqa: PLC0415
+
+    from recordtime.audio import FluidSynthPiano  # noqa: PLC0415
+    from recordtime.audio.fluid import clear_calibration_cache  # noqa: PLC0415
+
+    clear_calibration_cache()
+    for path in soundfonts:
+        piano = FluidSynthPiano(path, bank=bank, preset=preset)
+        piano.calibration_path.unlink(missing_ok=True)
+        table = piano.onset_delay_table()
+        assert table is not None
+        d = table.delays * 1e3
+        typer.echo(
+            f"{path.name}: onset delay median {float(np.median(d)):.1f} ms, "
+            f"range {d.min():.1f}-{d.max():.1f} ms -> {piano.calibration_path.name}"
+        )
 
 
 if __name__ == "__main__":
