@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from recordtime.audio.notes import as_render_notes
+from recordtime.pedal import as_pedal, sounding_offsets
 
 if TYPE_CHECKING:
     from numpy.typing import NDArray
@@ -63,12 +64,15 @@ class AdditivePiano:
         self.config = config or AdditivePianoConfig()
         self.seed = seed
 
-    def render(self, notes: NDArray, sample_rate: int) -> NDArray[np.float32]:
+    def render(
+        self, notes: NDArray, sample_rate: int, pedal: NDArray | None = None
+    ) -> NDArray[np.float32]:
         """Render notes (see :func:`~recordtime.audio.notes.as_render_notes`) to mono audio.
 
         Note onsets are sample-accurate: every note starts at
-        ``round(onset * sample_rate)``. The output is peak-normalized to 0.9 and lasts
-        until the last note has decayed.
+        ``round(onset * sample_rate)``. With ``pedal`` events, released notes keep
+        sounding while the sustain pedal is down. The output is peak-normalized to 0.9
+        and lasts until the last note has decayed.
         """
         cfg = self.config
         notes = as_render_notes(notes)
@@ -76,7 +80,8 @@ class AdditivePiano:
         if not len(notes):
             return np.zeros(0, dtype=np.float32)
 
-        held = np.minimum(notes["offset"] - notes["onset"], cfg.max_note_s)
+        release = sounding_offsets(notes["onset"], notes["offset"], notes["pitch"], as_pedal(pedal))
+        held = np.minimum(release - notes["onset"], cfg.max_note_s)
         total_s = float(np.max(notes["onset"] + held)) + cfg.release_s + 0.05
         out = np.zeros(int(np.ceil(total_s * sample_rate)) + 1, dtype=np.float64)
         nyquist = sample_rate / 2

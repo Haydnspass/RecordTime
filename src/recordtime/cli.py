@@ -102,7 +102,7 @@ def render(
         FluidSynthPiano,
         render_notes,
     )
-    from recordtime.midi import read_midi_notes  # noqa: PLC0415
+    from recordtime.midi import read_midi_notes, read_midi_pedal  # noqa: PLC0415
 
     files = sorted(
         f for p in inputs for f in ([p] if p.is_file() else [*p.glob("*.mid"), *p.glob("*.midi")])
@@ -122,6 +122,7 @@ def render(
             read_midi_notes(path),
             renderer,
             sample_rate=sample_rate,
+            pedal=read_midi_pedal(path),
             augment=AugmentConfig() if augment else None,
             rng=rng,
         )

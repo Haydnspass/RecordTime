@@ -21,6 +21,7 @@ from recordtime.audio.calibration import (
     measure_onset_delays,
 )
 from recordtime.audio.notes import as_render_notes
+from recordtime.pedal import SUSTAIN_CC, as_pedal
 
 if TYPE_CHECKING:
     from numpy.typing import NDArray
@@ -56,6 +57,36 @@ def fluidsynth_available() -> bool:
     except (ImportError, OSError):
         return False
     return True
+
+
+def _event_list(
+    notes: NDArray[np.void],
+    starts: NDArray[np.float64],
+    stops: NDArray[np.float64],
+    pedal: NDArray[np.void],
+    *,
+    lead: float,
+    rate: int,
+) -> list[tuple[int, int, int, int]]:
+    """Synth events ``(sample, kind, a, b)`` snapped to FluidSynth block boundaries.
+
+    ``kind`` orders events at the same sample: note-off (0), pedal CC (1), note-on (2).
+    """
+
+    def block(t: float) -> int:
+        return round(t * rate / _BLOCK) * _BLOCK
+
+    pitches, velocities = notes["pitch"].tolist(), notes["velocity"].tolist()
+    events = [
+        (block(t), 2, p, v) for t, p, v in zip(starts.tolist(), pitches, velocities, strict=True)
+    ]
+    events += [(block(t), 0, p, 0) for t, p in zip(stops.tolist(), pitches, strict=True)]
+    events += [
+        (block(t + lead), 1, SUSTAIN_CC, v)
+        for t, v in zip(pedal["time"].tolist(), pedal["value"].tolist(), strict=True)
+    ]
+    events.sort()
+    return events
 
 
 class FluidSynthPiano:
@@ -145,8 +176,10 @@ class FluidSynthPiano:
         _CALIBRATION_CACHE[key] = table
         return table
 
-    def render(self, notes: NDArray, sample_rate: int) -> NDArray[np.float32]:
-        """Render notes to mono float audio at ``sample_rate``.
+    def render(
+        self, notes: NDArray, sample_rate: int, pedal: NDArray | None = None
+    ) -> NDArray[np.float32]:
+        """Render notes (and optional sustain ``pedal`` events) to mono audio.
 
         FluidSynth applies note events only at 64-sample block boundaries, so events are
         snapped to the nearest boundary (error within half a block). Below 44.1 kHz the
@@ -187,18 +220,7 @@ class FluidSynthPiano:
                 raise RuntimeError(msg)
             synth.program_select(0, sfid, self.bank, self.preset)
 
-            # (sample, order, pitch, velocity): note-offs (order 0) before note-ons.
-            pitches, velocities = notes["pitch"].tolist(), notes["velocity"].tolist()
-
-            def block(t: float) -> int:
-                return round(t * rate / _BLOCK) * _BLOCK
-
-            events = [
-                (block(t), 1, p, v) for t, p, v in zip(starts, pitches, velocities, strict=True)
-            ]
-            events += [(block(t), 0, p, 0) for t, p in zip(stops, pitches, strict=True)]
-            events.sort()
-
+            events = _event_list(notes, starts, stops, as_pedal(pedal), lead=lead, rate=rate)
             blocks: list[NDArray[np.int16]] = []
             cursor = 0
 
@@ -209,12 +231,14 @@ class FluidSynthPiano:
                     blocks.append(np.asarray(synth.get_samples(n), dtype=np.int16))
                     cursor += n
 
-            for sample, is_on, pitch, velocity in events:
+            for sample, kind, a, b in events:
                 advance(sample)
-                if is_on:
-                    synth.noteon(0, pitch, velocity)
+                if kind == 2:
+                    synth.noteon(0, a, b)
+                elif kind == 1:
+                    synth.cc(0, a, b)
                 else:
-                    synth.noteoff(0, pitch)
+                    synth.noteoff(0, a)
             advance(cursor + round(self.tail_s * rate))
         finally:
             synth.delete()

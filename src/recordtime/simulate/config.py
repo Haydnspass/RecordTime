@@ -64,6 +64,27 @@ class ErrorConfig:
 
 
 @dataclass(frozen=True)
+class PedalConfig:
+    """Sustain pedal habits: syncopated ("legato") pedalling, changed at harmony changes.
+
+    Harmony changes are approximated by changes of the bass note (the lowest pitch of a
+    score event). The pedal is lifted shortly *after* the new notes sound and pressed
+    again a moment later, so the new harmony is caught without blurring the old one.
+    """
+
+    p_pedal: float = 0.85
+    """Probability that a passage is played with pedal at all."""
+    p_change_on_bass: float = 0.9
+    """Probability of a pedal change when the bass note changes."""
+    max_hold: tuple[float, float] = (2.0, 8.0)
+    """Range for the longest stretch (quarters) without a change, drawn per passage."""
+    lift_delay_s: tuple[float, float] = (0.03, 0.15)
+    """Time from the new event's onset to lifting the pedal."""
+    lift_duration_s: tuple[float, float] = (0.05, 0.2)
+    """How long the pedal stays up during a change."""
+
+
+@dataclass(frozen=True)
 class PracticeConfig:
     """How a practice session is split into passages with stops, restarts and jumps."""
 
@@ -91,6 +112,7 @@ class SimulationConfig:
     tempo: TempoConfig = field(default_factory=TempoConfig)
     timing: TimingConfig = field(default_factory=TimingConfig)
     errors: ErrorConfig = field(default_factory=ErrorConfig)
+    pedal: PedalConfig = field(default_factory=PedalConfig)
     session: PracticeConfig = field(default_factory=PracticeConfig)
 
     @classmethod

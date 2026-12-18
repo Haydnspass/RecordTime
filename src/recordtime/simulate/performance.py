@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import IntEnum
 from typing import TYPE_CHECKING
 
 import numpy as np
 
 from recordtime.midi import write_midi
+from recordtime.pedal import PEDAL_DTYPE, empty_pedal, sounding_offsets
 from recordtime.simulate.config import SimulationConfig
+from recordtime.simulate.pedalling import plan_pedal
 from recordtime.simulate.practice import Passage, plan_passages
 from recordtime.simulate.tempo import position_to_time, sample_tempo_curve
 from recordtime.trajectory import Segment, Trajectory
@@ -58,6 +60,14 @@ class SimulatedPerformance:
     """Score note indices that were planned but not played."""
     base_qpm: float
     """The sampled base tempo of this performance."""
+    pedal: NDArray[np.void] = field(default_factory=empty_pedal)
+    """Sustain pedal events (:data:`~recordtime.pedal.PEDAL_DTYPE`), sorted by time."""
+
+    @property
+    def sounding_offsets(self) -> NDArray[np.float64]:
+        """When each note stops sounding: key release extended by the sustain pedal."""
+        n = self.notes
+        return sounding_offsets(n["onset"], n["offset"], n["pitch"], self.pedal)
 
     @property
     def duration(self) -> float:
@@ -66,7 +76,7 @@ class SimulatedPerformance:
 
     def to_midi(self, path: str | Path) -> None:
         """Write the performed notes as a MIDI file."""
-        write_midi(self.notes, path)
+        write_midi(self.notes, path, pedal=self.pedal)
 
     def save(self, directory: Path, stem: str) -> tuple[Path, Path]:
         """Write ``<stem>.mid`` and ``<stem>.npz`` (notes, trajectory, passages)."""
@@ -84,6 +94,7 @@ class SimulatedPerformance:
             missed=self.missed,
             passages=passages,
             base_qpm=self.base_qpm,
+            pedal=self.pedal,
             trajectory_time=traj["time"],
             trajectory_position=traj["position"],
             trajectory_segment=traj["segment"],
@@ -221,6 +232,7 @@ def simulate_performance(
     tail = float(np.max(score.duration, initial=1.0)) + 1.0
 
     note_rows: list[_NoteRow] = []
+    pedal_rows: list[tuple[float, int]] = []
     missed: list[int] = []
     segments: list[Segment] = []
     clock = 0.0
@@ -259,16 +271,22 @@ def simulate_performance(
         note_rows += _extra_notes(
             score, event_ids, timing, p_extra=err.p_extra, rng=rng, velocity=round(dyn_level)
         )
-        clock = segments[-1].end_time
+        pedal_rows += plan_pedal(
+            score, event_ids, timing, config.pedal, rng, end_time=segments[-1].end_time
+        )
+        clock = max(segments[-1].end_time, pedal_rows[-1][0] if pedal_rows else 0.0)
 
     notes = np.array(note_rows, dtype=NOTE_DTYPE)
     notes["pitch"] = np.clip(notes["pitch"], 0, 127)
     notes["velocity"] = np.clip(notes["velocity"], 1, 127)
     notes = notes[np.argsort(notes["onset"], kind="stable")]
+    pedal = np.array(pedal_rows, dtype=PEDAL_DTYPE)
+    pedal = pedal[np.argsort(pedal["time"], kind="stable")]
     shift = min(0.0, float(notes["onset"].min())) if len(notes) else 0.0
     if shift < 0:  # jitter before t=0: shift everything so the recording starts at 0
         notes["onset"] -= shift
         notes["offset"] -= shift
+        pedal["time"] -= shift
         segments = [Segment(s.time - shift, s.position) for s in segments]
 
     return SimulatedPerformance(
@@ -277,4 +295,5 @@ def simulate_performance(
         passages=tuple(passages),
         missed=np.array(sorted(missed), dtype=np.int64),
         base_qpm=base_qpm,
+        pedal=pedal,
     )
