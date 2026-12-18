@@ -106,6 +106,17 @@ class Score:
         return np.array([e.position for e in self.events], dtype=np.float64)
 
     @cached_property
+    def event_bass(self) -> NDArray[np.int16]:
+        """Lowest pitch sounding at each event, counting notes still held from earlier."""
+        bass = np.full(len(self.events), np.iinfo(np.int16).max, dtype=np.int16)
+        positions = self.event_positions
+        first = np.searchsorted(positions, self.onset - self.event_tolerance, side="left")
+        last = np.searchsorted(positions, self.onset + self.duration - self.event_tolerance)
+        for i, j, pitch in zip(first, np.maximum(last, first + 1), self.pitch, strict=True):
+            bass[i:j] = np.minimum(bass[i:j], pitch)
+        return bass
+
+    @cached_property
     def note_event_index(self) -> NDArray[np.intp]:
         """For every note, the index of the event it belongs to."""
         idx = np.empty(len(self), dtype=np.intp)

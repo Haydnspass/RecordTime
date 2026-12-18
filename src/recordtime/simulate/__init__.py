@@ -2,6 +2,7 @@
 
 from recordtime.simulate.config import (
     ErrorConfig,
+    PedalConfig,
     PracticeConfig,
     SimulationConfig,
     TempoConfig,
@@ -20,6 +21,7 @@ __all__ = [
     "ErrorConfig",
     "NoteKind",
     "Passage",
+    "PedalConfig",
     "PracticeConfig",
     "SimulatedPerformance",
     "SimulationConfig",

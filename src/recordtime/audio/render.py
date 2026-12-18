@@ -21,8 +21,14 @@ DEFAULT_SAMPLE_RATE = 22_050
 class Renderer(Protocol):
     """Anything that turns notes into mono audio (see :mod:`recordtime.audio`)."""
 
-    def render(self, notes: NDArray, sample_rate: int) -> NDArray[np.float32]:
-        """Render notes with ``onset``/``offset`` in seconds, ``pitch`` and ``velocity``."""
+    def render(
+        self, notes: NDArray, sample_rate: int, pedal: NDArray | None = None
+    ) -> NDArray[np.float32]:
+        """Render notes and optional sustain pedal events to mono audio.
+
+        Notes have ``onset``/``offset`` in seconds, ``pitch`` and ``velocity``; pedal
+        events follow :data:`~recordtime.pedal.PEDAL_DTYPE`.
+        """
         ...
 
 
@@ -60,6 +66,7 @@ def render_notes(
     renderer: Renderer,
     *,
     sample_rate: int = DEFAULT_SAMPLE_RATE,
+    pedal: NDArray | None = None,
     augment: AugmentConfig | None = None,
     rng: np.random.Generator | int | None = None,
 ) -> RenderedAudio:
@@ -70,10 +77,11 @@ def render_notes(
         renderer: An :class:`~recordtime.audio.synth.AdditivePiano`,
             :class:`~recordtime.audio.fluid.FluidSynthPiano`, ...
         sample_rate: Output sample rate.
+        pedal: Sustain pedal events, e.g. :attr:`SimulatedPerformance.pedal`.
         augment: Augmentation ranges; ``None`` renders dry.
         rng: Random generator or seed for the augmentation.
     """
-    audio = renderer.render(notes, sample_rate)
+    audio = renderer.render(notes, sample_rate, pedal)
     info: dict[str, Any] = {"renderer": type(renderer).__name__, "sample_rate": sample_rate}
     for attr in ("soundfont", "config", "preset"):
         if hasattr(renderer, attr):

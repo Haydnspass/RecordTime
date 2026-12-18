@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING
 import mido
 import numpy as np
 
+from recordtime.pedal import PEDAL_DTYPE, SUSTAIN_CC
+
 if TYPE_CHECKING:
     from pathlib import Path
 
@@ -22,21 +24,28 @@ def _seconds_to_ticks(seconds: NDArray[np.float64]) -> NDArray[np.int64]:
     return np.round(beats * TICKS_PER_BEAT).astype(np.int64)
 
 
-def write_midi(notes: NDArray[np.void], path: str | Path) -> None:
+def write_midi(
+    notes: NDArray[np.void], path: str | Path, *, pedal: NDArray[np.void] | None = None
+) -> None:
     """Write notes with ``onset``/``offset`` (s), ``pitch`` and ``velocity`` to a MIDI file.
 
     Times are stored at a fixed 120 BPM, so seconds are preserved exactly up to tick
-    resolution (~0.5 ms).
+    resolution (~0.5 ms). ``pedal`` events (:data:`~recordtime.pedal.PEDAL_DTYPE`) are
+    written as sustain control changes (CC64).
     """
     on_ticks = _seconds_to_ticks(notes["onset"])
     off_ticks = np.maximum(_seconds_to_ticks(notes["offset"]), on_ticks + 1)
-    # (tick, order, message): note-offs sort before note-ons at the same tick.
+    # (tick, order, message): at the same tick note-offs, then pedal, then note-ons.
     events: list[tuple[int, int, mido.Message]] = []
     for on, off, pitch, vel in zip(
         on_ticks, off_ticks, notes["pitch"], notes["velocity"], strict=True
     ):
-        events.append((int(on), 1, mido.Message("note_on", note=int(pitch), velocity=int(vel))))
+        events.append((int(on), 3, mido.Message("note_on", note=int(pitch), velocity=int(vel))))
         events.append((int(off), 0, mido.Message("note_off", note=int(pitch), velocity=0)))
+    if pedal is not None:
+        for tick, value in zip(_seconds_to_ticks(pedal["time"]), pedal["value"], strict=True):
+            msg = mido.Message("control_change", control=SUSTAIN_CC, value=int(value))
+            events.append((int(tick), 2, msg))
     events.sort(key=lambda e: (e[0], e[1]))
 
     track = mido.MidiTrack([mido.MetaMessage("set_tempo", tempo=MIDI_TEMPO_US, time=0)])
@@ -86,3 +95,14 @@ def read_midi_notes(path: str | Path) -> NDArray[np.float64]:
                 rows.append((start[0], now, msg.note, start[1]))
     out = np.array(rows, dtype=np.float64).reshape(-1, 4)
     return out[np.argsort(out[:, 0], kind="stable")]
+
+
+def read_midi_pedal(path: str | Path) -> NDArray[np.void]:
+    """Read sustain pedal (CC64) events of a MIDI file, times in seconds."""
+    rows: list[tuple[float, int]] = []
+    now = 0.0
+    for msg in mido.MidiFile(str(path)):
+        now += msg.time
+        if msg.type == "control_change" and msg.control == SUSTAIN_CC:
+            rows.append((now, msg.value))
+    return np.array(rows, dtype=PEDAL_DTYPE)

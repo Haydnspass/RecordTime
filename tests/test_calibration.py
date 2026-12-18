@@ -33,7 +33,7 @@ class DelayedPiano:
     def delay(self, pitch: NDArray) -> NDArray:
         return self.delay_s + self.per_octave_s * (pitch - 60) / 12
 
-    def render(self, notes: NDArray, sample_rate: int) -> NDArray[np.float32]:
+    def render(self, notes: NDArray, sample_rate: int, pedal=None) -> NDArray[np.float32]:
         notes = as_render_notes(notes)
         shifted = notes.copy()
         d = self.delay(notes["pitch"].astype(float))
@@ -67,9 +67,9 @@ def test_quiet_and_ringing_notes_are_not_timed():
 
 def test_gaps_are_filled_from_neighbours():
     class QuietLowVelocity(DelayedPiano):
-        def render(self, notes, sample_rate):
+        def render(self, notes, sample_rate, pedal=None):
             notes = as_render_notes(notes)
-            audio = super().render(notes, sample_rate)
+            audio = super().render(notes, sample_rate, pedal)
             # silence every note played at the lowest velocity
             for n in notes[notes["velocity"] == VELOCITIES[0]]:
                 i = round(n["onset"] * sample_rate)

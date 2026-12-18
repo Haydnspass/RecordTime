@@ -24,7 +24,10 @@ Data and evaluation foundations:
     asynchrony noise, dynamics;
   - practice sessions: passages with stops, restarts (jump back), skips forward, pauses
     and slow practice;
-  - mistakes: missed, wrong and extra notes, hesitations.
+  - mistakes: missed, wrong and extra notes, hesitations;
+  - sustain pedal (CC64): syncopated pedalling, changed shortly after the bass note
+    changes, released at stops. `SimulatedPerformance.sounding_offsets` gives when notes
+    actually stop sounding.
 - **Ground truth** (`recordtime.trajectory`): score position over time as segments of
   continuous playing.
 - **Metrics** (`recordtime.evaluation`): causal error in milliseconds (tempo-normalized),

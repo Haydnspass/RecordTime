@@ -211,6 +211,21 @@ def test_fluidsynth_onsets_are_compensated(tmp_path: Path):
     assert np.mean(comp_err) <= np.mean(raw_err) + 5e-4
 
 
+@needs_fluidsynth
+def test_fluidsynth_sustain_pedal():
+    from recordtime.pedal import as_pedal
+
+    soundfont = default_soundfont()
+    assert soundfont is not None
+    piano = FluidSynthPiano(soundfont)
+    notes = notes_of((0.2, 0.4, 60, 100))
+    dry = piano.render(notes, SR)
+    wet = piano.render(notes, SR, pedal=as_pedal([[0.3, 127], [1.5, 0]]))
+    window = slice(int(0.8 * SR), int(1.3 * SR))
+    rms = lambda a: float(np.sqrt(np.mean(a[window] ** 2)))  # noqa: E731
+    assert rms(wet) > 3 * rms(dry)
+
+
 def test_fluidsynth_missing_soundfont(tmp_path: Path):
     with pytest.raises(FileNotFoundError):
         FluidSynthPiano(tmp_path / "missing.sf2")
