@@ -57,3 +57,25 @@ def test_load_score_from_midi_roundtrip(toy_score: Score, toy_score_midi):
     assert loaded.name == "toy"
     np.testing.assert_allclose(loaded.onset, toy_score.onset, atol=1e-6)
     np.testing.assert_array_equal(loaded.pitch, toy_score.pitch)
+
+
+def test_partitura_import_does_not_download():
+    """partitura must not fetch its SoundFont on import, even when fluidsynth is present."""
+    import subprocess
+    import sys
+
+    code = (
+        "import socket, sys\n"
+        "def deny(*a, **k): raise SystemExit('network access during import')\n"
+        "socket.create_connection = deny\n"
+        "socket.socket.connect = deny\n"
+        "import types; sys.modules['fluidsynth'] = types.ModuleType('fluidsynth')\n"
+        "sys.modules['fluidsynth'].Synth = object\n"
+        "from recordtime._compat import import_partitura\n"
+        "import_partitura()\n"
+        "assert sys.modules['fluidsynth'].Synth is object\n"
+        "print('ok')\n"
+    )
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
+    assert out.returncode == 0, out.stderr[-2000:]
+    assert out.stdout.strip().endswith("ok")
