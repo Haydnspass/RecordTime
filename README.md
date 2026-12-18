@@ -29,6 +29,13 @@ Data and evaluation foundations:
   continuous playing.
 - **Metrics** (`recordtime.evaluation`): causal error in milliseconds (tempo-normalized),
   fraction within 50/100/300 ms, and recovery time after restarts.
+- **Audio rendering** (`recordtime.audio`): performances to audio on the same clock as
+  the ground truth, so labels stay exact:
+  - `AdditivePiano`: dependency-free additive synth (inharmonic partials, pitch-dependent
+    decay, dampers) with randomizable timbre; fast, used in tests and CI;
+  - `FluidSynthPiano`: sampled pianos from any SoundFont (`.sf2`) via FluidSynth;
+  - augmentation: synthetic rooms (RT60, direct-to-reverb ratio), mic EQ and filters,
+    coloured background noise at a target SNR, gain. The direct sound is never delayed.
 - **Baselines** (`recordtime.baselines`): reference followers from
   [Matchmaker](https://pymatchmaker.readthedocs.io) (OLTW, HMM).
 
@@ -51,6 +58,16 @@ uv run recordtime simulate path/to/score.musicxml out/ --n 10 --mode practice --
 
 Each take is written as `<name>_<mode>_<i>.mid` (the performance) plus `.npz` (labelled
 notes, ground-truth trajectory and passages).
+
+Render them to augmented audio:
+
+```bash
+uv run recordtime render out/ --out audio/                        # additive synth
+uv run recordtime render out/ --out audio/ --soundfont piano.sf2  # sampled piano
+```
+
+SoundFont rendering needs the FluidSynth library (`brew install fluid-synth`) and
+`uv sync --extra render`. Set `RECORDTIME_SOUNDFONT` to skip `--soundfont`.
 
 ## Conventions
 

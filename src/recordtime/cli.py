@@ -60,5 +60,68 @@ def simulate(
         )
 
 
+@app.command()
+def render(
+    inputs: Annotated[
+        list[Path],
+        typer.Argument(exists=True, help="Performance MIDI files, or directories of them."),
+    ],
+    out_dir: Annotated[Path, typer.Option("--out", "-o", file_okay=False)] = Path("audio"),
+    soundfont: Annotated[
+        Path | None,
+        typer.Option(
+            exists=True,
+            dir_okay=False,
+            envvar="RECORDTIME_SOUNDFONT",
+            help="SoundFont (.sf2) for FluidSynth; without one the additive synth is used.",
+        ),
+    ] = None,
+    augment: Annotated[bool, typer.Option(help="Random room, mic EQ and noise.")] = True,
+    random_timbre: Annotated[
+        bool, typer.Option(help="Randomize the additive synth's timbre per file.")
+    ] = True,
+    sample_rate: Annotated[int, typer.Option("--sr", min=8000)] = 22_050,
+    fmt: Annotated[str, typer.Option("--format", help="flac or wav.")] = "flac",
+    seed: Annotated[int, typer.Option(help="Random seed.")] = 0,
+) -> None:
+    """Render performance MIDI files to audio (``<stem>.<format>`` plus ``.json`` sidecar).
+
+    Audio sample time matches the MIDI clock, so ground truth ``.npz`` files written by
+    ``simulate`` stay valid for the rendered audio.
+    """
+    import numpy as np  # noqa: PLC0415
+
+    from recordtime.audio import (  # noqa: PLC0415
+        AdditivePiano,
+        AdditivePianoConfig,
+        AugmentConfig,
+        FluidSynthPiano,
+        render_notes,
+    )
+    from recordtime.midi import read_midi_notes  # noqa: PLC0415
+
+    files = sorted(
+        f for p in inputs for f in ([p] if p.is_file() else [*p.glob("*.mid"), *p.glob("*.midi")])
+    )
+    if not files:
+        raise typer.BadParameter("no MIDI files found", param_hint="INPUTS")
+    rngs = np.random.default_rng(seed).spawn(len(files))
+    for path, rng in zip(files, rngs, strict=True):
+        if soundfont is not None:
+            renderer = FluidSynthPiano(soundfont)
+        else:
+            cfg = AdditivePianoConfig.sample(rng) if random_timbre else AdditivePianoConfig()
+            renderer = AdditivePiano(cfg, seed=int(rng.integers(2**31)))
+        rendered = render_notes(
+            read_midi_notes(path),
+            renderer,
+            sample_rate=sample_rate,
+            augment=AugmentConfig() if augment else None,
+            rng=rng,
+        )
+        out = rendered.save(out_dir / f"{path.stem}.{fmt}")
+        typer.echo(f"{out.name}: {rendered.duration:6.1f} s ({rendered.info['renderer']})")
+
+
 if __name__ == "__main__":
     app()
