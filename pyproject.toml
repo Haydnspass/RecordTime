@@ -1,0 +1,105 @@
+[project]
+name = "recordtime"
+version = "0.1.0"
+description = "Real-time score following for piano: from audio recording to score position and tempo."
+readme = "README.md"
+authors = [{ name = "Lucas Mueller" }]
+requires-python = ">=3.12"
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Multimedia :: Sound/Audio :: Analysis",
+  "Typing :: Typed",
+]
+dependencies = [
+  "mido>=1.3",
+  "numpy>=2.0",
+  "partitura>=1.9",
+  "typer>=0.15",
+]
+
+[project.optional-dependencies]
+# Reference score followers (OLTW / HMM). Upstream does not support Python 3.14 yet.
+baselines = ["pymatchmaker>=0.5; python_version < '3.14'"]
+
+[project.scripts]
+recordtime = "recordtime.cli:app"
+
+[project.urls]
+Repository = "https://github.com/Haydnspass/RecordTime"
+Issues = "https://github.com/Haydnspass/RecordTime/issues"
+
+[dependency-groups]
+dev = [
+  "hypothesis>=6.120",
+  "prek>=0.6",
+  "pytest>=9.0",
+  "pytest-cov>=7.0",
+  "ruff>=0.17",
+  "ty>=1.5",
+]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.15"]
+build-backend = "uv_build"
+
+# --------------------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+  "E", "W", "F", "I", "B", "UP", "SIM", "C4", "RUF", "PT", "NPY", "PERF",
+  "PL", "D", "ANN", "TC", "PTH", "RET", "ERA",
+]
+ignore = [
+  "D100", "D104", "D105", "D107", # docstrings for modules/packages/magic/init
+  "D203", "D213",                 # conflicting docstring styles
+  "PLR0913",                      # many arguments is fine for config-like functions
+  "PLR2004",                      # magic values in comparisons
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "ANN", "PLR2004", "PLC0415"]
+# typer reads annotations at runtime and maps parameters to CLI options
+"src/recordtime/cli.py" = ["TC003", "PLR0917"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.format]
+docstring-code-format = true
+
+# --------------------------------------------------------------------------- ty
+[tool.ty.environment]
+python-version = "3.12"
+
+[tool.ty.src]
+include = ["src", "tests"]
+
+[tool.ty.rules]
+# partitura / mido ship without type stubs.
+import-not-found = "warn"
+
+# --------------------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "9.0"
+addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
+testpaths = ["tests"]
+xfail_strict = true
+filterwarnings = ["error", "ignore::DeprecationWarning:partitura.*", "ignore::UserWarning:partitura.*"]
+markers = ["baseline: tests that need the optional matchmaker baselines"]
+
+[tool.coverage.run]
+source = ["recordtime"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]

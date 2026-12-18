@@ -1,0 +1,59 @@
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+from recordtime import Score, load_score
+
+
+def test_from_arrays_sorts_by_onset_then_pitch():
+    s = Score.from_arrays([1.0, 0.0, 0.0], [1, 1, 1], [60, 64, 48])
+    np.testing.assert_array_equal(s.onset, [0.0, 0.0, 1.0])
+    np.testing.assert_array_equal(s.pitch, [48, 64, 60])
+
+
+def test_events_group_simultaneous_notes(toy_score: Score):
+    assert len(toy_score.events) == 64  # one event per eighth note
+    first = toy_score.events[0]
+    assert first.position == 0.0
+    assert len(first.pitches) == 2  # melody + bass
+    assert list(first.pitches) == sorted(first.pitches)
+    # every note belongs to exactly one event
+    covered = sorted(i for e in toy_score.events for i in e.note_indices)
+    assert covered == list(range(len(toy_score)))
+    np.testing.assert_array_equal(
+        toy_score.event_positions[toy_score.note_event_index], toy_score.onset
+    )
+
+
+def test_events_merge_within_tolerance():
+    s = Score.from_arrays([0.0, 0.0005, 0.5], [1, 1, 1], [60, 64, 67])
+    assert [len(e.pitches) for e in s.events] == [2, 1]
+
+
+def test_end_and_slice(toy_score: Score):
+    assert toy_score.end == 32.0
+    part = toy_score.slice(4.0, 8.0)
+    assert part.onset.min() >= 4.0
+    assert part.onset.max() < 8.0
+    assert len(Score.from_arrays([], [], []).events) == 0
+
+
+@pytest.mark.parametrize(
+    ("onset", "duration", "pitch", "match"),
+    [
+        ([0.0, 1.0], [1.0], [60, 62], "same length"),
+        ([1.0, 0.0], [1.0, 1.0], [60, 62], "sorted"),
+        ([0.0], [-1.0], [60], "non-negative"),
+    ],
+)
+def test_validation(onset, duration, pitch, match):
+    with pytest.raises(ValueError, match=match):
+        Score(np.array(onset), np.array(duration), np.array(pitch, dtype=np.int16))
+
+
+def test_load_score_from_midi_roundtrip(toy_score: Score, toy_score_midi):
+    loaded = load_score(toy_score_midi)
+    assert loaded.name == "toy"
+    np.testing.assert_allclose(loaded.onset, toy_score.onset, atol=1e-6)
+    np.testing.assert_array_equal(loaded.pitch, toy_score.pitch)
