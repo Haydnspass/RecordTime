@@ -667,3 +667,36 @@ def accompany_stretch_bench(
             for b in blocks
         ]
         typer.echo(f"{method.value:<8}" + "".join(f"{f:>11.0f}x" for f in factors))
+
+
+@app.command()
+def serve(
+    port: Annotated[int, typer.Option(min=0, max=65535, help="Port on 127.0.0.1.")] = 8765,
+    fake: Annotated[
+        bool, typer.Option(help="Demo follower instead of the microphone (the only one yet).")
+    ] = True,
+    autostart: Annotated[bool, typer.Option(help="Start following right away.")] = False,
+    watch_pid: Annotated[
+        int | None, typer.Option(help="Quit once this process (the desktop app) has exited.")
+    ] = None,
+) -> None:
+    """Run the backend the desktop app talks to (position stream on /events)."""
+    from recordtime.app.server import Hub, make_server, stop_when_gone  # noqa: PLC0415
+
+    if not fake:
+        typer.echo("Only the fake follower exists so far; run with --fake.", err=True)
+        raise typer.Exit(2)
+    hub = Hub()
+    server = make_server(hub, port)
+    if autostart:
+        hub.start()
+    if watch_pid is not None:
+        stop_when_gone(server, watch_pid)
+    typer.echo(f"recordtime backend on http://127.0.0.1:{server.server_address[1]}", err=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        hub.stop()
+        server.server_close()

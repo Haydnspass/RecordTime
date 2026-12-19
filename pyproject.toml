@@ -25,6 +25,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Sound devices for the app (microphone, accompaniment output); PortAudio wheels.
+audio = ["sounddevice>=0.5"]
 # Reference score followers (OLTW / HMM). Upstream does not support Python 3.14 yet.
 baselines = ["pymatchmaker>=0.5; python_version < '3.14'"]
 # SoundFont rendering; also needs the FluidSynth library (brew install fluid-synth).
