@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from recordtime import Score, load_score
+from recordtime.audio.fluid import fluidsynth_available
 
 
 def test_from_arrays_sorts_by_onset_then_pitch():
@@ -81,8 +82,8 @@ def test_partitura_import_does_not_download():
     assert out.stdout.strip().endswith("ok")
 
 
+@pytest.mark.skipif(not fluidsynth_available(), reason="needs pyfluidsynth and libfluidsynth")
 def test_partitura_fluidsynth_is_switched_on_and_off(tmp_path):
-    pytest.importorskip("fluidsynth")
     from recordtime._compat import import_partitura, partitura_fluidsynth
 
     import_partitura()
