@@ -1,0 +1,1672 @@
+{
+ "hours": 40.0,
+ "seed": 0,
+ "recordings": [
+  {
+   "audio": "2004/MIDI-Unprocessed_SMF_07_R1_2004_01_ORIG_MID--AUDIO_07_R1_2004_02_Track02_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_SMF_07_R1_2004_01_ORIG_MID--AUDIO_07_R1_2004_02_Track02_wav.midi",
+   "composer": "Johannes Brahms",
+   "title": "Sonata in F Minor, Op. 5",
+   "duration_s": 477.495386256
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_SMF_07_R1_2004_01_ORIG_MID--AUDIO_07_R1_2004_06_Track06_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_SMF_07_R1_2004_01_ORIG_MID--AUDIO_07_R1_2004_06_Track06_wav.midi",
+   "composer": "Johannes Brahms",
+   "title": "Sonata in F Minor, Op. 5",
+   "duration_s": 662.274755685
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_SMF_13_01_2004_01-05_ORIG_MID--AUDIO_13_R1_2004_10_Track10_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_SMF_13_01_2004_01-05_ORIG_MID--AUDIO_13_R1_2004_10_Track10_wav.midi",
+   "composer": "Joseph Haydn",
+   "title": "Sonata in C Major, Hob. XVI:50",
+   "duration_s": 136.290196233
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_SMF_17_R1_2004_01-02_ORIG_MID--AUDIO_20_R2_2004_06_Track06_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_SMF_17_R1_2004_01-02_ORIG_MID--AUDIO_20_R2_2004_06_Track06_wav.midi",
+   "composer": "Robert Schumann",
+   "title": "Kreisleriana, Op. 16",
+   "duration_s": 705.86223394
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_SMF_22_R1_2004_01-04_ORIG_MID--AUDIO_22_R1_2004_03_Track03_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_SMF_22_R1_2004_01-04_ORIG_MID--AUDIO_22_R1_2004_03_Track03_wav.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "French Suite No. 5 in G Major",
+   "duration_s": 792.520097956
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_SMF_22_R1_2004_01-04_ORIG_MID--AUDIO_22_R1_2004_05_Track05_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_SMF_22_R1_2004_01-04_ORIG_MID--AUDIO_22_R1_2004_05_Track05_wav.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "French Suite No. 5 in G Major",
+   "duration_s": 130.60752069
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_SMF_22_R1_2004_01-04_ORIG_MID--AUDIO_22_R1_2004_10_Track10_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_SMF_22_R1_2004_01-04_ORIG_MID--AUDIO_22_R1_2004_10_Track10_wav.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Sonata in C Major, Op. 53 'Waldstein'",
+   "duration_s": 804.745489242
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_SMF_22_R1_2004_01-04_ORIG_MID--AUDIO_22_R1_2004_17_Track17_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_SMF_22_R1_2004_01-04_ORIG_MID--AUDIO_22_R1_2004_17_Track17_wav.midi",
+   "composer": "Franz Liszt",
+   "title": "Dante Sonata",
+   "duration_s": 1005.00558223
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_XP_04_R1_2004_03-05_ORIG_MID--AUDIO_04_R1_2004_04_Track04_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_XP_04_R1_2004_03-05_ORIG_MID--AUDIO_04_R1_2004_04_Track04_wav.midi",
+   "composer": "Isaac Alb\u00e9niz",
+   "title": "Iberia, Evocation, Triana",
+   "duration_s": 361.027781119
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_XP_06_R2_2004_01_ORIG_MID--AUDIO_06_R2_2004_03_Track03_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_XP_06_R2_2004_01_ORIG_MID--AUDIO_06_R2_2004_03_Track03_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in C Minor, D958",
+   "duration_s": 745.937970417
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_XP_08_R1_2004_04-06_ORIG_MID--AUDIO_08_R1_2004_04_Track04_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_XP_08_R1_2004_04-06_ORIG_MID--AUDIO_08_R1_2004_04_Track04_wav.midi",
+   "composer": "Sergei Rachmaninoff",
+   "title": "Prelude Op. 23, No. 2",
+   "duration_s": 168.511255027
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_XP_10_R1_2004_05_ORIG_MID--AUDIO_10_R1_2004_05_Track05_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_XP_10_R1_2004_05_ORIG_MID--AUDIO_10_R1_2004_05_Track05_wav.midi",
+   "composer": "Robert Schumann",
+   "title": "Carnaval, Op. 9",
+   "duration_s": 1443.84723636
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_XP_14_R1_2004_04_ORIG_MID--AUDIO_14_R1_2004_06_Track06_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_XP_14_R1_2004_04_ORIG_MID--AUDIO_14_R1_2004_06_Track06_wav.midi",
+   "composer": "Wolfgang Amadeus Mozart",
+   "title": "Sonata in F Major, K280",
+   "duration_s": 114.696242842
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_XP_14_R2_2004_01_ORIG_MID--AUDIO_14_R2_2004_02_Track02_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_XP_14_R2_2004_01_ORIG_MID--AUDIO_14_R2_2004_02_Track02_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in B-flat Major, D960",
+   "duration_s": 595.733285317
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_XP_14_R2_2004_01_ORIG_MID--AUDIO_14_R2_2004_04_Track04_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_XP_14_R2_2004_01_ORIG_MID--AUDIO_14_R2_2004_04_Track04_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in B-flat Major, D960",
+   "duration_s": 456.341602506
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_XP_15_R1_2004_04_ORIG_MID--AUDIO_15_R1_2004_04_Track04_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_XP_15_R1_2004_04_ORIG_MID--AUDIO_15_R1_2004_04_Track04_wav.midi",
+   "composer": "Sergei Rachmaninoff",
+   "title": "Sonata No. 2 in B-flat Minor",
+   "duration_s": 1167.49976099
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_XP_15_R2_2004_01_ORIG_MID--AUDIO_15_R2_2004_01_Track01_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_XP_15_R2_2004_01_ORIG_MID--AUDIO_15_R2_2004_01_Track01_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in D Major, D850",
+   "duration_s": 396.018062513
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_XP_15_R2_2004_01_ORIG_MID--AUDIO_15_R2_2004_02_Track02_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_XP_15_R2_2004_01_ORIG_MID--AUDIO_15_R2_2004_02_Track02_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in D Major, D850",
+   "duration_s": 682.401833062
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_XP_15_R2_2004_01_ORIG_MID--AUDIO_15_R2_2004_03_Track03_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_XP_15_R2_2004_01_ORIG_MID--AUDIO_15_R2_2004_03_Track03_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in D Major, D850",
+   "duration_s": 351.6399883
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_XP_17_R2_2004_01_ORIG_MID--AUDIO_17_R2_2004_01_Track01_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_XP_17_R2_2004_01_ORIG_MID--AUDIO_17_R2_2004_01_Track01_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in G Major, D 894",
+   "duration_s": 749.203986423
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_XP_19_R2_2004_01_ORIG_MID--AUDIO_19_R2_2004_01_Track01_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_XP_19_R2_2004_01_ORIG_MID--AUDIO_19_R2_2004_01_Track01_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in C Minor, D958",
+   "duration_s": 452.828792356
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_XP_19_R2_2004_01_ORIG_MID--AUDIO_19_R2_2004_03_Track03_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_XP_19_R2_2004_01_ORIG_MID--AUDIO_19_R2_2004_03_Track03_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in C Minor, D958",
+   "duration_s": 705.474414571
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_XP_20_R2_2004_01_ORIG_MID--AUDIO_20_R1_2004_01_Track01_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_XP_20_R2_2004_01_ORIG_MID--AUDIO_20_R1_2004_01_Track01_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in G Major, D894",
+   "duration_s": 754.754183725
+  },
+  {
+   "audio": "2004/MIDI-Unprocessed_XP_21_R1_2004_03_ORIG_MID--AUDIO_21_R1_2004_04_Track04_wav.wav",
+   "midi": "2004/MIDI-Unprocessed_XP_21_R1_2004_03_ORIG_MID--AUDIO_21_R1_2004_04_Track04_wav.midi",
+   "composer": "Modest Mussorgsky",
+   "title": "Pictures at an Exhibition",
+   "duration_s": 1976.93006547
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_01_R1_2006_01-09_ORIG_MID--AUDIO_01_R1_2006_03_Track03_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_01_R1_2006_01-09_ORIG_MID--AUDIO_01_R1_2006_03_Track03_wav.midi",
+   "composer": "Claude Debussy",
+   "title": "Bruyeres",
+   "duration_s": 984.527594531
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_01_R2_2006_01_ORIG_MID--AUDIO_01_R2_2006_01_Track01_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_01_R2_2006_01_ORIG_MID--AUDIO_01_R2_2006_01_Track01_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in A D959",
+   "duration_s": 660.76857
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_01_R2_2006_01_ORIG_MID--AUDIO_01_R2_2006_03_Track03_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_01_R2_2006_01_ORIG_MID--AUDIO_01_R2_2006_03_Track03_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in A D961",
+   "duration_s": 896.542906875
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_04_R1_2006_01-04_ORIG_MID--AUDIO_04_R1_2006_02_Track02_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_04_R1_2006_01-04_ORIG_MID--AUDIO_04_R1_2006_02_Track02_wav.midi",
+   "composer": "Claude Debussy",
+   "title": "PreludesBII/7-12",
+   "duration_s": 1184.04261937
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_05_R1_2006_01-05_ORIG_MID--AUDIO_05_R1_2006_02_Track02_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_05_R1_2006_01-05_ORIG_MID--AUDIO_05_R1_2006_02_Track02_wav.midi",
+   "composer": "Claude Debussy",
+   "title": "Three Etudes",
+   "duration_s": 727.226836875
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_07_R2_2006_01_ORIG_MID--AUDIO_07_R2_2006_01_Track01_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_07_R2_2006_01_ORIG_MID--AUDIO_07_R2_2006_01_Track01_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in A D959",
+   "duration_s": 670.895429531
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_08_R1_2006_01-04_ORIG_MID--AUDIO_08_R1_2006_Disk1_03_Track03_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_08_R1_2006_01-04_ORIG_MID--AUDIO_08_R1_2006_Disk1_03_Track03_wav.midi",
+   "composer": "Robert Schumann",
+   "title": "Symphonic Etudes",
+   "duration_s": 1577.65333688
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_08_R2_2006_01_ORIG_MID--AUDIO_08_R2_2006_01_Track01_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_08_R2_2006_01_ORIG_MID--AUDIO_08_R2_2006_01_Track01_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in A D959",
+   "duration_s": 677.290989375
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_09_R1_2006_01-04_ORIG_MID--AUDIO_09_R1_2006_02_Track02_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_09_R1_2006_01-04_ORIG_MID--AUDIO_09_R1_2006_02_Track02_wav.midi",
+   "composer": "Franz Liszt",
+   "title": "Dante Sonata",
+   "duration_s": 1003.39109062
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_09_R2_2006_01_ORIG_MID--AUDIO_09_R2_2006_02_Track02_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_09_R2_2006_01_ORIG_MID--AUDIO_09_R2_2006_02_Track02_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Son. in Bb D.961",
+   "duration_s": 590.496204375
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_10_R1_2006_01-04_ORIG_MID--AUDIO_10_R1_2006_02_Track02_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_10_R1_2006_01-04_ORIG_MID--AUDIO_10_R1_2006_02_Track02_wav.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Sonata Op. 10/3",
+   "duration_s": 1405.96413891
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_11_R1_2006_01-06_ORIG_MID--AUDIO_11_R1_2006_02_Track02_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_11_R1_2006_01-06_ORIG_MID--AUDIO_11_R1_2006_02_Track02_wav.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Bagatelles Op126",
+   "duration_s": 1108.03708641
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_14_R1_2006_01-05_ORIG_MID--AUDIO_14_R1_2006_01_Track01_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_14_R1_2006_01-05_ORIG_MID--AUDIO_14_R1_2006_01_Track01_wav.midi",
+   "composer": "Robert Schumann",
+   "title": "Symphonic Etudes",
+   "duration_s": 1623.70831219
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_14_R1_2006_01-05_ORIG_MID--AUDIO_14_R1_2006_03_Track03_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_14_R1_2006_01-05_ORIG_MID--AUDIO_14_R1_2006_03_Track03_wav.midi",
+   "composer": "Claude Debussy",
+   "title": "Four Preludes",
+   "duration_s": 672.901303594
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_16_R2_2006_01_ORIG_MID--AUDIO_16_R2_2006_01_Track01_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_16_R2_2006_01_ORIG_MID--AUDIO_16_R2_2006_01_Track01_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Son. in Bb D.960",
+   "duration_s": 849.484994531
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_16_R2_2006_01_ORIG_MID--AUDIO_16_R2_2006_02_Track02_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_16_R2_2006_01_ORIG_MID--AUDIO_16_R2_2006_02_Track02_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Son. in Bb D.961",
+   "duration_s": 592.003948594
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_16_R2_2006_01_ORIG_MID--AUDIO_16_R2_2006_03_Track03_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_16_R2_2006_01_ORIG_MID--AUDIO_16_R2_2006_03_Track03_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Son. in Bb D.962",
+   "duration_s": 719.690786719
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_18_R1_2006_01-05_ORIG_MID--AUDIO_18_R1_2006_02_Track02_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_18_R1_2006_01-05_ORIG_MID--AUDIO_18_R1_2006_02_Track02_wav.midi",
+   "composer": "Claude Debussy",
+   "title": "Feux d'artifice",
+   "duration_s": 242.578550156
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_18_R1_2006_01-05_ORIG_MID--AUDIO_18_R1_2006_03_Track03_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_18_R1_2006_01-05_ORIG_MID--AUDIO_18_R1_2006_03_Track03_wav.midi",
+   "composer": "Pyotr Ilyich Tchaikovsky",
+   "title": "Dumka",
+   "duration_s": 513.645319687
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_18_R1_2006_01-05_ORIG_MID--AUDIO_18_R1_2006_04_Track04_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_18_R1_2006_01-05_ORIG_MID--AUDIO_18_R1_2006_04_Track04_wav.midi",
+   "composer": "Franz Liszt",
+   "title": "Rhapsody Esp.",
+   "duration_s": 754.92445875
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_20_R1_2006_01-04_ORIG_MID--AUDIO_20_R1_2006_04_Track04_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_20_R1_2006_01-04_ORIG_MID--AUDIO_20_R1_2006_04_Track04_wav.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Sonata No. 3",
+   "duration_s": 1611.38460656
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_22_R2_2006_01_ORIG_MID--AUDIO_22_R2_2006_01_Track01_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_22_R2_2006_01_ORIG_MID--AUDIO_22_R2_2006_01_Track01_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in A Min.",
+   "duration_s": 569.863212188
+  },
+  {
+   "audio": "2006/MIDI-Unprocessed_24_R1_2006_01-05_ORIG_MID--AUDIO_24_R1_2006_04_Track04_wav.wav",
+   "midi": "2006/MIDI-Unprocessed_24_R1_2006_01-05_ORIG_MID--AUDIO_24_R1_2006_04_Track04_wav.midi",
+   "composer": "Pyotr Ilyich Tchaikovsky",
+   "title": "Meditation",
+   "duration_s": 218.688349687
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_02_R1_2008_01-05_ORIG_MID--AUDIO_02_R1_2008_wav--4.wav",
+   "midi": "2008/MIDI-Unprocessed_02_R1_2008_01-05_ORIG_MID--AUDIO_02_R1_2008_wav--4.midi",
+   "composer": "Franz Liszt",
+   "title": "Polonaise in E Major",
+   "duration_s": 468.594616875
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_02_R2_2008_01-05_ORIG_MID--AUDIO_02_R2_2008_wav--4.wav",
+   "midi": "2008/MIDI-Unprocessed_02_R2_2008_01-05_ORIG_MID--AUDIO_02_R2_2008_wav--4.midi",
+   "composer": "Pyotr Ilyich Tchaikovsky / Mikhail Pletnev",
+   "title": "March from \"Nutcracker Suite",
+   "duration_s": 108.673769531
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_02_R2_2008_01-05_ORIG_MID--AUDIO_02_R2_2008_wav--5.wav",
+   "midi": "2008/MIDI-Unprocessed_02_R2_2008_01-05_ORIG_MID--AUDIO_02_R2_2008_wav--5.midi",
+   "composer": "Pyotr Ilyich Tchaikovsky / Mikhail Pletnev",
+   "title": "Andante Maestoso from \"Nutcracker Suite\"",
+   "duration_s": 272.686693125
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_02_R3_2008_01-03_ORIG_MID--AUDIO_02_R3_2008_wav--1.wav",
+   "midi": "2008/MIDI-Unprocessed_02_R3_2008_01-03_ORIG_MID--AUDIO_02_R3_2008_wav--1.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Thirty-Two Variations in C Minor, WoO 80",
+   "duration_s": 544.017885469
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_02_R3_2008_01-03_ORIG_MID--AUDIO_02_R3_2008_wav--2.wav",
+   "midi": "2008/MIDI-Unprocessed_02_R3_2008_01-03_ORIG_MID--AUDIO_02_R3_2008_wav--2.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Ballade No. 2 in F Major",
+   "duration_s": 340.642020469
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_03_R2_2008_01-03_ORIG_MID--AUDIO_03_R2_2008_wav--3.wav",
+   "midi": "2008/MIDI-Unprocessed_03_R2_2008_01-03_ORIG_MID--AUDIO_03_R2_2008_wav--3.midi",
+   "composer": "Franz Liszt",
+   "title": "Mephisto-Waltz No. 1",
+   "duration_s": 637.078689844
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_03_R3_2008_01-03_ORIG_MID--AUDIO_03_R3_2008_wav--1.wav",
+   "midi": "2008/MIDI-Unprocessed_03_R3_2008_01-03_ORIG_MID--AUDIO_03_R3_2008_wav--1.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Thirty-Two Variations in C Minor, WoO 80",
+   "duration_s": 638.0976525
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_04_R1_2008_01-04_ORIG_MID--AUDIO_04_R1_2008_wav--2.wav",
+   "midi": "2008/MIDI-Unprocessed_04_R1_2008_01-04_ORIG_MID--AUDIO_04_R1_2008_wav--2.midi",
+   "composer": "Joseph Haydn",
+   "title": "Sonata in C Major, Hob. XVI:50, First Movement",
+   "duration_s": 325.782259688
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_07_R2_2008_01-05_ORIG_MID--AUDIO_07_R2_2008_wav--1.wav",
+   "midi": "2008/MIDI-Unprocessed_07_R2_2008_01-05_ORIG_MID--AUDIO_07_R2_2008_wav--1.midi",
+   "composer": "Franz Schubert",
+   "title": "Impromptu Op. 90 No. 3 in G-flat Major",
+   "duration_s": 375.151868438
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_07_R3_2008_01-05_ORIG_MID--AUDIO_07_R3_2008_wav--1.wav",
+   "midi": "2008/MIDI-Unprocessed_07_R3_2008_01-05_ORIG_MID--AUDIO_07_R3_2008_wav--1.midi",
+   "composer": "Wolfgang Amadeus Mozart",
+   "title": "Sonata in D Major, K 576, First Movement",
+   "duration_s": 236.252434687
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_08_R1_2008_01-05_ORIG_MID--AUDIO_08_R1_2008_wav--1.wav",
+   "midi": "2008/MIDI-Unprocessed_08_R1_2008_01-05_ORIG_MID--AUDIO_08_R1_2008_wav--1.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "English Suite no. 3 in G Minor, Prelude",
+   "duration_s": 168.862010625
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_08_R2_2008_01-04_ORIG_MID--AUDIO_08_R2_2008_wav--4.wav",
+   "midi": "2008/MIDI-Unprocessed_08_R2_2008_01-04_ORIG_MID--AUDIO_08_R2_2008_wav--4.midi",
+   "composer": "Felix Mendelssohn / Sergei Rachmaninoff",
+   "title": "Scherzo from Mendelssohn's \"Midsummer Night's Dream\"",
+   "duration_s": 261.753210469
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_08_R3_2008_01-05_ORIG_MID--AUDIO_08_R3_2008_wav--3.wav",
+   "midi": "2008/MIDI-Unprocessed_08_R3_2008_01-05_ORIG_MID--AUDIO_08_R3_2008_wav--3.midi",
+   "composer": "Felix Mendelssohn",
+   "title": "Variations Serieuses, Op. 54",
+   "duration_s": 641.788888125
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_09_R1_2008_01-05_ORIG_MID--AUDIO_09_R1_2008_wav--5.wav",
+   "midi": "2008/MIDI-Unprocessed_09_R1_2008_01-05_ORIG_MID--AUDIO_09_R1_2008_wav--5.midi",
+   "composer": "Pyotr Ilyich Tchaikovsky",
+   "title": "Russian Scherzo Op. 1",
+   "duration_s": 366.701022187
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_09_R2_2008_01-05_ORIG_MID--AUDIO_09_R2_2008_wav--2.wav",
+   "midi": "2008/MIDI-Unprocessed_09_R2_2008_01-05_ORIG_MID--AUDIO_09_R2_2008_wav--2.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Etude Op. 25 No. 5 in E Minor",
+   "duration_s": 181.853450625
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_09_R3_2008_01-07_ORIG_MID--AUDIO_09_R3_2008_wav--3.wav",
+   "midi": "2008/MIDI-Unprocessed_09_R3_2008_01-07_ORIG_MID--AUDIO_09_R3_2008_wav--3.midi",
+   "composer": "Domenico Scarlatti",
+   "title": "Sonata K. 466",
+   "duration_s": 121.187111719
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_10_R2_2008_01-05_ORIG_MID--AUDIO_10_R2_2008_wav--3.wav",
+   "midi": "2008/MIDI-Unprocessed_10_R2_2008_01-05_ORIG_MID--AUDIO_10_R2_2008_wav--3.midi",
+   "composer": "Franz Liszt",
+   "title": "Tarantella from Annees de Pelerinage 2eme Annee",
+   "duration_s": 532.707800625
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_11_R1_2008_01-04_ORIG_MID--AUDIO_11_R1_2008_wav--2.wav",
+   "midi": "2008/MIDI-Unprocessed_11_R1_2008_01-04_ORIG_MID--AUDIO_11_R1_2008_wav--2.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Sonata No. 24 in F-Sharp Major, Op. 78",
+   "duration_s": 602.757142969
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_12_R3_2008_01-04_ORIG_MID--AUDIO_12_R3_2008_wav--1.wav",
+   "midi": "2008/MIDI-Unprocessed_12_R3_2008_01-04_ORIG_MID--AUDIO_12_R3_2008_wav--1.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Thirty-Two Variations in C Minor, WoO 80",
+   "duration_s": 618.502319531
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_14_R1_2008_01-05_ORIG_MID--AUDIO_14_R1_2008_wav--2.wav",
+   "midi": "2008/MIDI-Unprocessed_14_R1_2008_01-05_ORIG_MID--AUDIO_14_R1_2008_wav--2.midi",
+   "composer": "Wolfgang Amadeus Mozart",
+   "title": "Sonata in D Major, K 284, First Movement",
+   "duration_s": 267.495726094
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_15_R2_2008_01-04_ORIG_MID--AUDIO_15_R2_2008_wav--3.wav",
+   "midi": "2008/MIDI-Unprocessed_15_R2_2008_01-04_ORIG_MID--AUDIO_15_R2_2008_wav--3.midi",
+   "composer": "Robert Schumann / Franz Liszt",
+   "title": "Widmung",
+   "duration_s": 205.543330781
+  },
+  {
+   "audio": "2008/MIDI-Unprocessed_16_R1_2008_01-04_ORIG_MID--AUDIO_16_R1_2008_wav--2.wav",
+   "midi": "2008/MIDI-Unprocessed_16_R1_2008_01-04_ORIG_MID--AUDIO_16_R1_2008_wav--2.midi",
+   "composer": "Joseph Haydn",
+   "title": "Sonata in E-flat Major, Hob. XVI:52, First Movement",
+   "duration_s": 330.897105
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_01_R1_2009_01-04_ORIG_MID--AUDIO_01_R1_2009_01_R1_2009_01_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_01_R1_2009_01-04_ORIG_MID--AUDIO_01_R1_2009_01_R1_2009_01_WAV.midi",
+   "composer": "Domenico Scarlatti",
+   "title": "Sonata in B Minor, K. 27",
+   "duration_s": 95.0212725
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_01_R1_2009_01-04_ORIG_MID--AUDIO_01_R1_2009_01_R1_2009_02_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_01_R1_2009_01-04_ORIG_MID--AUDIO_01_R1_2009_01_R1_2009_02_WAV.midi",
+   "composer": "Domenico Scarlatti",
+   "title": "Sonata in D Major, K. 119",
+   "duration_s": 136.354030313
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_02_R1_2009_01-02_ORIG_MID--AUDIO_02_R1_2009_02_R1_2009_02_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_02_R1_2009_01-02_ORIG_MID--AUDIO_02_R1_2009_02_R1_2009_02_WAV.midi",
+   "composer": "Robert Schumann",
+   "title": "Symphonic Etudes, Op. 13",
+   "duration_s": 1317.43591547
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_03_R1_2009_01-02_ORIG_MID--AUDIO_03_R1_2009_03_R1_2009_02_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_03_R1_2009_01-02_ORIG_MID--AUDIO_03_R1_2009_03_R1_2009_02_WAV.midi",
+   "composer": "Franz Liszt",
+   "title": "Sonata in B Minor, S. 178",
+   "duration_s": 1670.37092578
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_03_R1_2009_03-08_ORIG_MID--AUDIO_03_R1_2009_03_R1_2009_07_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_03_R1_2009_03-08_ORIG_MID--AUDIO_03_R1_2009_03_R1_2009_07_WAV.midi",
+   "composer": "Isaac Alb\u00e9niz / Leopold Godowsky",
+   "title": "Tango",
+   "duration_s": 171.362008125
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_05_R1_2009_03-05_ORIG_MID--AUDIO_05_R1_2009_05_R1_2009_03_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_05_R1_2009_03-05_ORIG_MID--AUDIO_05_R1_2009_05_R1_2009_03_WAV.midi",
+   "composer": "Robert Schumann",
+   "title": "Kreisleriana, Op. 16",
+   "duration_s": 1893.88432406
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_07_R2_2009_01_ORIG_MID--AUDIO_07_R2_2009_07_R2_2009_02_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_07_R2_2009_01_ORIG_MID--AUDIO_07_R2_2009_07_R2_2009_02_WAV.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in C Minor, D. 959",
+   "duration_s": 469.549477031
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_07_R2_2009_01_ORIG_MID--AUDIO_07_R2_2009_07_R2_2009_03_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_07_R2_2009_01_ORIG_MID--AUDIO_07_R2_2009_07_R2_2009_03_WAV.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in C Minor, D. 960",
+   "duration_s": 166.621094063
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_08_R1_2009_01-04_ORIG_MID--AUDIO_08_R1_2009_08_R1_2009_01_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_08_R1_2009_01-04_ORIG_MID--AUDIO_08_R1_2009_08_R1_2009_01_WAV.midi",
+   "composer": "Wolfgang Amadeus Mozart",
+   "title": "Sonata in B-flat Major, K.281",
+   "duration_s": 672.153441094
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_09_R1_2009_01-04_ORIG_MID--AUDIO_09_R1_2009_09_R1_2009_02_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_09_R1_2009_01-04_ORIG_MID--AUDIO_09_R1_2009_09_R1_2009_02_WAV.midi",
+   "composer": "Domenico Scarlatti",
+   "title": "Sonata in B Minor, L. 33",
+   "duration_s": 167.319544219
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_09_R2_2009_01_ORIG_MID--AUDIO_09_R2_2009_09_R2_2009_02_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_09_R2_2009_01_ORIG_MID--AUDIO_09_R2_2009_09_R2_2009_02_WAV.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in A Minor, D. 846",
+   "duration_s": 398.837742187
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_09_R2_2009_01_ORIG_MID--AUDIO_09_R2_2009_09_R2_2009_03_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_09_R2_2009_01_ORIG_MID--AUDIO_09_R2_2009_09_R2_2009_03_WAV.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in A Minor, D. 847",
+   "duration_s": 280.387005938
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_10_R2_2009_01_ORIG_MID--AUDIO_10_R2_2009_10_R2_2009_02_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_10_R2_2009_01_ORIG_MID--AUDIO_10_R2_2009_10_R2_2009_02_WAV.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in B-flat Major, D. 961",
+   "duration_s": 672.761079375
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_10_R2_2009_01_ORIG_MID--AUDIO_10_R2_2009_10_R2_2009_03_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_10_R2_2009_01_ORIG_MID--AUDIO_10_R2_2009_10_R2_2009_03_WAV.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in B-flat Major, D. 962",
+   "duration_s": 220.921253438
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_11_R1_2009_01-05_ORIG_MID--AUDIO_11_R1_2009_11_R1_2009_02_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_11_R1_2009_01-05_ORIG_MID--AUDIO_11_R1_2009_11_R1_2009_02_WAV.midi",
+   "composer": "Claude Debussy",
+   "title": "Etude \"Pour le arpeges composes\"",
+   "duration_s": 274.671199688
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_12_R1_2009_03-05_ORIG_MID--AUDIO_12_R1_2009_12_R1_2009_03_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_12_R1_2009_03-05_ORIG_MID--AUDIO_12_R1_2009_12_R1_2009_03_WAV.midi",
+   "composer": "Joseph Haydn",
+   "title": "Sonata in C Major, Hob. XVI/50",
+   "duration_s": 885.980684531
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_12_R2_2009_01_ORIG_MID--AUDIO_12_R2_2009_12_R2_2009_03_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_12_R2_2009_01_ORIG_MID--AUDIO_12_R2_2009_12_R2_2009_03_WAV.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in C Minor, D. 960",
+   "duration_s": 151.10027625
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_13_R1_2009_01-03_ORIG_MID--AUDIO_13_R1_2009_13_R1_2009_03_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_13_R1_2009_01-03_ORIG_MID--AUDIO_13_R1_2009_13_R1_2009_03_WAV.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Andante Spianato and Grande Polonaise Brillante, Op. 22",
+   "duration_s": 779.574540938
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_14_R1_2009_01-05_ORIG_MID--AUDIO_14_R1_2009_14_R1_2009_05_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_14_R1_2009_01-05_ORIG_MID--AUDIO_14_R1_2009_14_R1_2009_05_WAV.midi",
+   "composer": "Domenico Scarlatti",
+   "title": "Sonata in G Major, K. 146",
+   "duration_s": 143.520155625
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_14_R1_2009_06-08_ORIG_MID--AUDIO_14_R1_2009_14_R1_2009_06_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_14_R1_2009_06-08_ORIG_MID--AUDIO_14_R1_2009_14_R1_2009_06_WAV.midi",
+   "composer": "Wolfgang Amadeus Mozart",
+   "title": "Sonata in D Major, K. 311",
+   "duration_s": 910.278202969
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_15_R1_2009_03-06_ORIG_MID--AUDIO_15_R1_2009_15_R1_2009_06_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_15_R1_2009_03-06_ORIG_MID--AUDIO_15_R1_2009_15_R1_2009_06_WAV.midi",
+   "composer": "Franz Liszt",
+   "title": "Rigoletto Paraphrase",
+   "duration_s": 391.296350156
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_19_R1_2009_01-02_ORIG_MID--AUDIO_19_R1_2009_19_R1_2009_02_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_19_R1_2009_01-02_ORIG_MID--AUDIO_19_R1_2009_19_R1_2009_02_WAV.midi",
+   "composer": "Franz Liszt",
+   "title": "Sonata in B Minor, S. 178",
+   "duration_s": 1710.21062953
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_21_R1_2009_01-03_ORIG_MID--AUDIO_21_R1_2009_21_R1_2009_03_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_21_R1_2009_01-03_ORIG_MID--AUDIO_21_R1_2009_21_R1_2009_03_WAV.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Andante Spianato and Grande Polonaise Brillante, Op. 22",
+   "duration_s": 794.2513425
+  },
+  {
+   "audio": "2009/MIDI-Unprocessed_21_R1_2009_04_ORIG_MID--AUDIO_21_R1_2009_21_R1_2009_04_WAV.wav",
+   "midi": "2009/MIDI-Unprocessed_21_R1_2009_04_ORIG_MID--AUDIO_21_R1_2009_21_R1_2009_04_WAV.midi",
+   "composer": "Franz Liszt",
+   "title": "Sonata in B Minor, S. 178",
+   "duration_s": 1726.19619047
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_01_R1_2011_MID--AUDIO_R1-D1_03_Track03_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_01_R1_2011_MID--AUDIO_R1-D1_03_Track03_wav.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "Prelude and Fugue in D Major, WTC II, BWV 874",
+   "duration_s": 171.830757656
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_01_R1_2011_MID--AUDIO_R1-D1_04_Track04_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_01_R1_2011_MID--AUDIO_R1-D1_04_Track04_wav.midi",
+   "composer": "Joseph Haydn",
+   "title": "Sonata in E-flat Major, Hob. XVI:52, First Movement",
+   "duration_s": 326.69839125
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_03_R1_2011_MID--AUDIO_R1-D1_16_Track16_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_03_R1_2011_MID--AUDIO_R1-D1_16_Track16_wav.midi",
+   "composer": "Wolfgang Amadeus Mozart",
+   "title": "Sonata in D Major, K. 284, First Movement",
+   "duration_s": 205.236172969
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_03_R3_2011_MID--AUDIO_R3-D1_02_Track02_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_03_R3_2011_MID--AUDIO_R3-D1_02_Track02_wav.midi",
+   "composer": "Joseph Haydn",
+   "title": "Sonata in B-flat Major, Hob.XVI:41",
+   "duration_s": 240.84377625
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_03_R3_2011_MID--AUDIO_R3-D1_04_Track04_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_03_R3_2011_MID--AUDIO_R3-D1_04_Track04_wav.midi",
+   "composer": "Felix Mendelssohn",
+   "title": "Variations Serieuses, Op. 54",
+   "duration_s": 654.413074219
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_03_R3_2011_MID--AUDIO_R3-D1_06_Track06_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_03_R3_2011_MID--AUDIO_R3-D1_06_Track06_wav.midi",
+   "composer": "Mily Balakirev",
+   "title": "In the Garden, Etude-Idyll",
+   "duration_s": 255.60871875
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_04_R1_2011_MID--AUDIO_R1-D2_02_Track02_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_04_R1_2011_MID--AUDIO_R1-D2_02_Track02_wav.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "Prelude and Fugue in C-Sharp Major, WTC I, BWV 848",
+   "duration_s": 208.378530937
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_04_R2_2011_MID--AUDIO_R2-D2_02_Track02_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_04_R2_2011_MID--AUDIO_R2-D2_02_Track02_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Impromptu Op. 90 No. 1, in C Minor, D899",
+   "duration_s": 588.366131719
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_04_R3_2011_MID--AUDIO_R3-D2_03_Track03_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_04_R3_2011_MID--AUDIO_R3-D2_03_Track03_wav.midi",
+   "composer": "Franz Liszt",
+   "title": "Concert Etude No. 3 in D-flat Major, \"Un Sospiro\", S. 144/3",
+   "duration_s": 351.182875313
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_04_R3_2011_MID--AUDIO_R3-D2_04_Track04_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_04_R3_2011_MID--AUDIO_R3-D2_04_Track04_wav.midi",
+   "composer": "Felix Mendelssohn",
+   "title": "Variations Serieuses, Op. 54",
+   "duration_s": 661.282725469
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_04_R3_2011_MID--AUDIO_R3-D2_06_Track06_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_04_R3_2011_MID--AUDIO_R3-D2_06_Track06_wav.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Andante Spianato et Grande Polonaise Brillante, Op. 22",
+   "duration_s": 802.590009375
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_06_R1_2011_MID--AUDIO_R1-D2_17_Track17_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_06_R1_2011_MID--AUDIO_R1-D2_17_Track17_wav.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Andante Spianato et Grande Polonaise Brillante, Op. 22",
+   "duration_s": 761.139730313
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_07_R1_2011_MID--AUDIO_R1-D3_04_Track04_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_07_R1_2011_MID--AUDIO_R1-D3_04_Track04_wav.midi",
+   "composer": "Wolfgang Amadeus Mozart",
+   "title": "Sonata in D-Major, K. 311, First Movement",
+   "duration_s": 194.098363594
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_08_R1_2011_MID--AUDIO_R1-D3_08_Track08_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_08_R1_2011_MID--AUDIO_R1-D3_08_Track08_wav.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Sonata No. 17 in D Minor, Op. 31 No. 2, First Movement",
+   "duration_s": 397.774709062
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_10_R1_2011_MID--AUDIO_R1-D4_04_Track04_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_10_R1_2011_MID--AUDIO_R1-D4_04_Track04_wav.midi",
+   "composer": "Muzio Clementi",
+   "title": "Sonata Op. 25 No. 5 in F-sharp Minor, First Movement",
+   "duration_s": 245.819732813
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_12_R1_2011_MID--AUDIO_R1-D4_14_Track14_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_12_R1_2011_MID--AUDIO_R1-D4_14_Track14_wav.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Ballade No. 4 in F Minor, Op. 52",
+   "duration_s": 653.658534375
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_12_R1_2011_MID--AUDIO_R1-D4_15_Track15_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_12_R1_2011_MID--AUDIO_R1-D4_15_Track15_wav.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "Prelude and Fugue in C-Sharp Major, WTC I, BWV 848",
+   "duration_s": 202.95919875
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_12_R3_2011_MID--AUDIO_R3-D4_07_Track07_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_12_R3_2011_MID--AUDIO_R3-D4_07_Track07_wav.midi",
+   "composer": "Sergei Rachmaninoff",
+   "title": "Sonata No. 2 in B-Flat Minor Op. 36 (1913)",
+   "duration_s": 293.417174531
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_12_R3_2011_MID--AUDIO_R3-D4_09_Track09_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_12_R3_2011_MID--AUDIO_R3-D4_09_Track09_wav.midi",
+   "composer": "Sergei Rachmaninoff",
+   "title": "Sonata No. 2 in B-Flat Minor Op. 36 (1913)",
+   "duration_s": 344.883469219
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_13_R1_2011_MID--AUDIO_R1-D5_02_Track02_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_13_R1_2011_MID--AUDIO_R1-D5_02_Track02_wav.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "Prelude and Fugue in E-flat Major, WTC II, BWV 876",
+   "duration_s": 226.341921094
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_15_R1_2011_MID--AUDIO_R1-D6_09_Track09_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_15_R1_2011_MID--AUDIO_R1-D6_09_Track09_wav.midi",
+   "composer": "Alexander Scriabin",
+   "title": "Etude in D-flat Major, Op. 8 No. 10",
+   "duration_s": 102.007109531
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_16_R2_2011_MID--AUDIO_R2-D4_08_Track08_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_16_R2_2011_MID--AUDIO_R2-D4_08_Track08_wav.midi",
+   "composer": "Franz Liszt",
+   "title": "Ballade No. 2 in B Minor, S. 171",
+   "duration_s": 821.002117031
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_16_R3_2011_MID--AUDIO_R3-D5_02_Track02_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_16_R3_2011_MID--AUDIO_R3-D5_02_Track02_wav.midi",
+   "composer": "Felix Mendelssohn",
+   "title": "Variations Seriouses, Op. 54",
+   "duration_s": 669.421072031
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_17_R3_2011_MID--AUDIO_R3-D6_03_Track03_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_17_R3_2011_MID--AUDIO_R3-D6_03_Track03_wav.midi",
+   "composer": "Sergei Rachmaninoff",
+   "title": "Moments Musicaux, Op. 16",
+   "duration_s": 380.377557656
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_17_R3_2011_MID--AUDIO_R3-D6_07_Track07_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_17_R3_2011_MID--AUDIO_R3-D6_07_Track07_wav.midi",
+   "composer": "Sergei Rachmaninoff",
+   "title": "Moments Musicaux, Op. 16",
+   "duration_s": 209.215869844
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_17_R3_2011_MID--AUDIO_R3-D6_08_Track08_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_17_R3_2011_MID--AUDIO_R3-D6_08_Track08_wav.midi",
+   "composer": "Sergei Rachmaninoff",
+   "title": "Moments Musicaux, Op. 16",
+   "duration_s": 276.942832031
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_18_R1_2011_MID--AUDIO_R1-D7_08_Track08_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_18_R1_2011_MID--AUDIO_R1-D7_08_Track08_wav.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Sonata No. 21 in C Major, Op. 53, \"Waldstein\", First Movement",
+   "duration_s": 489.6789975
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_19_R1_2011_MID--AUDIO_R1-D7_13_Track13_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_19_R1_2011_MID--AUDIO_R1-D7_13_Track13_wav.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Sonata No. 17 in D Minor, Op. 31 No. 2, 1st Movement",
+   "duration_s": 451.611460781
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_21_R1_2011_MID--AUDIO_R1-D8_09_Track09_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_21_R1_2011_MID--AUDIO_R1-D8_09_Track09_wav.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Etude Op. 10 No. 4 in C-Sharp Minor",
+   "duration_s": 123.152921719
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_22_R2_2011_MID--AUDIO_R2-D5_08_Track08_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_22_R2_2011_MID--AUDIO_R2-D5_08_Track08_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Impromptu Op. 142 No. 3, in B-Flat Major, D935",
+   "duration_s": 407.183086406
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_22_R3_2011_MID--AUDIO_R3-D7_08_Track08_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_22_R3_2011_MID--AUDIO_R3-D7_08_Track08_wav.midi",
+   "composer": "Franz Liszt",
+   "title": "Venezia e Napoli",
+   "duration_s": 328.064575781
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_22_R3_2011_MID--AUDIO_R3-D7_09_Track09_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_22_R3_2011_MID--AUDIO_R3-D7_09_Track09_wav.midi",
+   "composer": "Franz Liszt",
+   "title": "Venezia e Napoli",
+   "duration_s": 403.523902031
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_23_R1_2011_MID--AUDIO_R1-D9_02_Track02_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_23_R1_2011_MID--AUDIO_R1-D9_02_Track02_wav.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "Prelude and Fugue in D Minor, WTC I, BWV 851",
+   "duration_s": 220.760997188
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_23_R1_2011_MID--AUDIO_R1-D9_04_Track04_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_23_R1_2011_MID--AUDIO_R1-D9_04_Track04_wav.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Scherzo No. 4  in E Major, Op. 54",
+   "duration_s": 688.719930938
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_23_R2_2011_MID--AUDIO_R2-D6_04_Track04_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_23_R2_2011_MID--AUDIO_R2-D6_04_Track04_wav.midi",
+   "composer": "Franz Liszt",
+   "title": "Hungarian Rhapsody No. 10, S. 244/10",
+   "duration_s": 334.736577656
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_24_R1_2011_MID--AUDIO_R1-D9_08_Track08_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_24_R1_2011_MID--AUDIO_R1-D9_08_Track08_wav.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "Prelude and Fugue in C sharp major, WTC I, BWV 848",
+   "duration_s": 202.549209844
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_24_R1_2011_MID--AUDIO_R1-D9_10_Track10_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_24_R1_2011_MID--AUDIO_R1-D9_10_Track10_wav.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Etudes Op. 10 Nos. 8",
+   "duration_s": 143.597612813
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_25_R3_2011_MID--AUDIO_R3-D9_04_Track04_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_25_R3_2011_MID--AUDIO_R3-D9_04_Track04_wav.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Thirty-Two Variaions in C Minor, WoO80",
+   "duration_s": 630.735213281
+  },
+  {
+   "audio": "2011/MIDI-Unprocessed_25_R3_2011_MID--AUDIO_R3-D9_06_Track06_wav.wav",
+   "midi": "2011/MIDI-Unprocessed_25_R3_2011_MID--AUDIO_R3-D9_06_Track06_wav.midi",
+   "composer": "Franz Liszt",
+   "title": "Rhapsodie Espagnole S.254",
+   "duration_s": 774.292762031
+  },
+  {
+   "audio": "2013/ORIG-MIDI_01_7_10_13_Group_MID--AUDIO_07_R3_2013_wav--3.wav",
+   "midi": "2013/ORIG-MIDI_01_7_10_13_Group_MID--AUDIO_07_R3_2013_wav--3.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Barcarolle, Op. 60",
+   "duration_s": 536.125265156
+  },
+  {
+   "audio": "2013/ORIG-MIDI_01_7_6_13_Group__MID--AUDIO_02_R1_2013_wav--4.wav",
+   "midi": "2013/ORIG-MIDI_01_7_6_13_Group__MID--AUDIO_02_R1_2013_wav--4.midi",
+   "composer": "Sergei Rachmaninoff",
+   "title": "Moment Musicaux, Op. 16 No. 5",
+   "duration_s": 207.710796563
+  },
+  {
+   "audio": "2013/ORIG-MIDI_01_7_6_13_Group__MID--AUDIO_04_R1_2013_wav--2.wav",
+   "midi": "2013/ORIG-MIDI_01_7_6_13_Group__MID--AUDIO_04_R1_2013_wav--2.midi",
+   "composer": "Joseph Haydn",
+   "title": "Sonata in C Major, Hob. XVI:50, 1st mov.",
+   "duration_s": 290.9612475
+  },
+  {
+   "audio": "2013/ORIG-MIDI_01_7_7_13_Group__MID--AUDIO_12_R1_2013_wav--3.wav",
+   "midi": "2013/ORIG-MIDI_01_7_7_13_Group__MID--AUDIO_12_R1_2013_wav--3.midi",
+   "composer": "Wolfgang Amadeus Mozart",
+   "title": "Sonata in D Major, K. 576, II - Adagio",
+   "duration_s": 285.3629625
+  },
+  {
+   "audio": "2013/ORIG-MIDI_01_7_7_13_Group__MID--AUDIO_13_R1_2013_wav--1.wav",
+   "midi": "2013/ORIG-MIDI_01_7_7_13_Group__MID--AUDIO_13_R1_2013_wav--1.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "Prelude and Fugue in C-sharp Major, BWV 848",
+   "duration_s": 208.537451719
+  },
+  {
+   "audio": "2013/ORIG-MIDI_01_7_7_13_Group__MID--AUDIO_13_R1_2013_wav--2.wav",
+   "midi": "2013/ORIG-MIDI_01_7_7_13_Group__MID--AUDIO_13_R1_2013_wav--2.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Sonata No. 7 in D Major, Op. 10 No. 3, 1st mov.",
+   "duration_s": 397.789399219
+  },
+  {
+   "audio": "2013/ORIG-MIDI_01_7_7_13_Group__MID--AUDIO_14_R1_2013_wav--4.wav",
+   "midi": "2013/ORIG-MIDI_01_7_7_13_Group__MID--AUDIO_14_R1_2013_wav--4.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Andante spianato et grande polonaise brillante, Op. 22",
+   "duration_s": 769.017660469
+  },
+  {
+   "audio": "2013/ORIG-MIDI_02_7_10_13_Group_MID--AUDIO_11_R3_2013_wav--3.wav",
+   "midi": "2013/ORIG-MIDI_02_7_10_13_Group_MID--AUDIO_11_R3_2013_wav--3.midi",
+   "composer": "Alexander Scriabin",
+   "title": "Fantasy Op. 28 in B Minor",
+   "duration_s": 512.164284844
+  },
+  {
+   "audio": "2013/ORIG-MIDI_02_7_10_13_Group_MID--AUDIO_12_R3_2013_wav--3.wav",
+   "midi": "2013/ORIG-MIDI_02_7_10_13_Group_MID--AUDIO_12_R3_2013_wav--3.midi",
+   "composer": "Claude Debussy",
+   "title": "L'isle joyeuse",
+   "duration_s": 350.077107188
+  },
+  {
+   "audio": "2013/ORIG-MIDI_02_7_6_13_Group__MID--AUDIO_05_R1_2013_wav--1.wav",
+   "midi": "2013/ORIG-MIDI_02_7_6_13_Group__MID--AUDIO_05_R1_2013_wav--1.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "Prelude and Fugue in D Major, WTC II, BWV 874",
+   "duration_s": 352.833514688
+  },
+  {
+   "audio": "2013/ORIG-MIDI_02_7_6_13_Group__MID--AUDIO_08_R1_2013_wav--3.wav",
+   "midi": "2013/ORIG-MIDI_02_7_6_13_Group__MID--AUDIO_08_R1_2013_wav--3.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Etude Op. 10 No. 4",
+   "duration_s": 119.150521875
+  },
+  {
+   "audio": "2013/ORIG-MIDI_02_7_7_13_Group__MID--AUDIO_15_R1_2013_wav--4.wav",
+   "midi": "2013/ORIG-MIDI_02_7_7_13_Group__MID--AUDIO_15_R1_2013_wav--4.midi",
+   "composer": "Claude Debussy",
+   "title": "L'isle joyeuse",
+   "duration_s": 298.988750156
+  },
+  {
+   "audio": "2013/ORIG-MIDI_02_7_7_13_Group__MID--AUDIO_16_R1_2013_wav--3.wav",
+   "midi": "2013/ORIG-MIDI_02_7_7_13_Group__MID--AUDIO_16_R1_2013_wav--3.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Mazurka in C-sharp Minor, Op. 50 No. 3",
+   "duration_s": 235.214775469
+  },
+  {
+   "audio": "2013/ORIG-MIDI_02_7_7_13_Group__MID--AUDIO_17_R1_2013_wav--3.wav",
+   "midi": "2013/ORIG-MIDI_02_7_7_13_Group__MID--AUDIO_17_R1_2013_wav--3.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Etude Op. 10 No. 8",
+   "duration_s": 125.043945469
+  },
+  {
+   "audio": "2013/ORIG-MIDI_02_7_7_13_Group__MID--AUDIO_17_R1_2013_wav--4.wav",
+   "midi": "2013/ORIG-MIDI_02_7_7_13_Group__MID--AUDIO_17_R1_2013_wav--4.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Ballade No. 4 in F Minor, Op. 52",
+   "duration_s": 657.425891719
+  },
+  {
+   "audio": "2013/ORIG-MIDI_02_7_7_13_Group__MID--AUDIO_18_R1_2013_wav--4.wav",
+   "midi": "2013/ORIG-MIDI_02_7_7_13_Group__MID--AUDIO_18_R1_2013_wav--4.midi",
+   "composer": "Johann Sebastian Bach / Egon Petri",
+   "title": "\"Sheep May Safely Graze\"",
+   "duration_s": 262.753476562
+  },
+  {
+   "audio": "2013/ORIG-MIDI_02_7_7_13_Group__MID--AUDIO_19_R1_2013_wav--1.wav",
+   "midi": "2013/ORIG-MIDI_02_7_7_13_Group__MID--AUDIO_19_R1_2013_wav--1.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "Prelude from the English Suite No. 6",
+   "duration_s": 468.700118906
+  },
+  {
+   "audio": "2013/ORIG-MIDI_03_7_10_13_Group_MID--AUDIO_17_R3_2013_wav--2.wav",
+   "midi": "2013/ORIG-MIDI_03_7_10_13_Group_MID--AUDIO_17_R3_2013_wav--2.midi",
+   "composer": "Felix Mendelssohn",
+   "title": "Variations Serieuses, Op. 54",
+   "duration_s": 642.626227031
+  },
+  {
+   "audio": "2013/ORIG-MIDI_03_7_10_13_Group_MID--AUDIO_17_R3_2013_wav--3.wav",
+   "midi": "2013/ORIG-MIDI_03_7_10_13_Group_MID--AUDIO_17_R3_2013_wav--3.midi",
+   "composer": "Johannes Brahms",
+   "title": "Six Pieces for Piano, Op. 118",
+   "duration_s": 1335.99759563
+  },
+  {
+   "audio": "2013/ORIG-MIDI_03_7_10_13_Group_MID--AUDIO_18_R3_2013_wav--1.wav",
+   "midi": "2013/ORIG-MIDI_03_7_10_13_Group_MID--AUDIO_18_R3_2013_wav--1.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Barcarolle in F-sharp Major, Op. 60",
+   "duration_s": 499.187535
+  },
+  {
+   "audio": "2013/ORIG-MIDI_03_7_10_13_Group_MID--AUDIO_18_R3_2013_wav--3.wav",
+   "midi": "2013/ORIG-MIDI_03_7_10_13_Group_MID--AUDIO_18_R3_2013_wav--3.midi",
+   "composer": "Felix Mendelssohn",
+   "title": "Variations Serieuses, Op. 54",
+   "duration_s": 738.074849531
+  },
+  {
+   "audio": "2013/ORIG-MIDI_03_7_6_13_Group__MID--AUDIO_09_R1_2013_wav--2.wav",
+   "midi": "2013/ORIG-MIDI_03_7_6_13_Group__MID--AUDIO_09_R1_2013_wav--2.midi",
+   "composer": "Franz Liszt",
+   "title": "Paganini Etude No. 3, S. 141/3 \"La Campanella\"",
+   "duration_s": 274.468208438
+  },
+  {
+   "audio": "2013/ORIG-MIDI_03_7_6_13_Group__MID--AUDIO_09_R1_2013_wav--4.wav",
+   "midi": "2013/ORIG-MIDI_03_7_6_13_Group__MID--AUDIO_09_R1_2013_wav--4.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Scherzo No. 4 in E Major, Op. 54",
+   "duration_s": 650.51217
+  },
+  {
+   "audio": "2013/ORIG-MIDI_03_7_8_13_Group__MID--AUDIO_15_R2_2013_wav--2.wav",
+   "midi": "2013/ORIG-MIDI_03_7_8_13_Group__MID--AUDIO_15_R2_2013_wav--2.midi",
+   "composer": "Franz Liszt",
+   "title": "Ballade No. 2 in B Minor, S 171",
+   "duration_s": 741.736704844
+  },
+  {
+   "audio": "2013/ORIG-MIDI_03_7_8_13_Group__MID--AUDIO_17_R2_2013_wav--3.wav",
+   "midi": "2013/ORIG-MIDI_03_7_8_13_Group__MID--AUDIO_17_R2_2013_wav--3.midi",
+   "composer": "Franz Liszt",
+   "title": "Rhapsodie Espagnole, S. 254",
+   "duration_s": 743.269822969
+  },
+  {
+   "audio": "2014/MIDI-UNPROCESSED_01-03_R1_2014_MID--AUDIO_01_R1_2014_wav--3.wav",
+   "midi": "2014/MIDI-UNPROCESSED_01-03_R1_2014_MID--AUDIO_01_R1_2014_wav--3.midi",
+   "composer": "Johannes Brahms",
+   "title": "Fantasies, Op. 116 No. 7 (Complete)",
+   "duration_s": 1278.59914875
+  },
+  {
+   "audio": "2014/MIDI-UNPROCESSED_04-07-08-10-12-15-17_R2_2014_MID--AUDIO_04_R2_2014_wav.wav",
+   "midi": "2014/MIDI-UNPROCESSED_04-07-08-10-12-15-17_R2_2014_MID--AUDIO_04_R2_2014_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in B-flat Major, D. 960 (Complete)",
+   "duration_s": 2213.10943219
+  },
+  {
+   "audio": "2014/MIDI-UNPROCESSED_04-07-08-10-12-15-17_R2_2014_MID--AUDIO_07_R2_2014_wav.wav",
+   "midi": "2014/MIDI-UNPROCESSED_04-07-08-10-12-15-17_R2_2014_MID--AUDIO_07_R2_2014_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in C Minor, D. 958 (Complete)",
+   "duration_s": 1790.89831594
+  },
+  {
+   "audio": "2014/MIDI-UNPROCESSED_04-07-08-10-12-15-17_R2_2014_MID--AUDIO_10_R2_2014_wav.wav",
+   "midi": "2014/MIDI-UNPROCESSED_04-07-08-10-12-15-17_R2_2014_MID--AUDIO_10_R2_2014_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in D Major, D. 850 (Complete)",
+   "duration_s": 1974.04316484
+  },
+  {
+   "audio": "2014/MIDI-UNPROCESSED_04-08-12_R3_2014_MID--AUDIO_12_R3_2014_wav--1.wav",
+   "midi": "2014/MIDI-UNPROCESSED_04-08-12_R3_2014_MID--AUDIO_12_R3_2014_wav--1.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Bagatelles, Op. 126 (Complete)",
+   "duration_s": 1158.83297578
+  },
+  {
+   "audio": "2014/MIDI-UNPROCESSED_06-08_R1_2014_MID--AUDIO_07_R1_2014_wav--2.wav",
+   "midi": "2014/MIDI-UNPROCESSED_06-08_R1_2014_MID--AUDIO_07_R1_2014_wav--2.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "Partita in C Minor, BWV 826",
+   "duration_s": 1133.65805437
+  },
+  {
+   "audio": "2014/MIDI-UNPROCESSED_06-08_R1_2014_MID--AUDIO_08_R1_2014_wav--2.wav",
+   "midi": "2014/MIDI-UNPROCESSED_06-08_R1_2014_MID--AUDIO_08_R1_2014_wav--2.midi",
+   "composer": "Claude Debussy",
+   "title": "Preludes, Book II, L 123 (Complete)",
+   "duration_s": 2463.4804425
+  },
+  {
+   "audio": "2014/MIDI-UNPROCESSED_09-10_R1_2014_MID--AUDIO_09_R1_2014_wav--2.wav",
+   "midi": "2014/MIDI-UNPROCESSED_09-10_R1_2014_MID--AUDIO_09_R1_2014_wav--2.midi",
+   "composer": "Franz Liszt",
+   "title": "Apr\u00e8s une lecture de Dante: Fantasia quasi Sonata, S.161, No. 7",
+   "duration_s": 1027.3494
+  },
+  {
+   "audio": "2014/MIDI-UNPROCESSED_11-13_R1_2014_MID--AUDIO_11_R1_2014_wav--2.wav",
+   "midi": "2014/MIDI-UNPROCESSED_11-13_R1_2014_MID--AUDIO_11_R1_2014_wav--2.midi",
+   "composer": "Domenico Scarlatti",
+   "title": "Sonata in D Minor, K. 141",
+   "duration_s": 201.390022969
+  },
+  {
+   "audio": "2014/MIDI-UNPROCESSED_11-13_R1_2014_MID--AUDIO_13_R1_2014_wav--1.wav",
+   "midi": "2014/MIDI-UNPROCESSED_11-13_R1_2014_MID--AUDIO_13_R1_2014_wav--1.midi",
+   "composer": "Domenico Scarlatti",
+   "title": "Sonata in B Minor, K. 87",
+   "duration_s": 317.398186875
+  },
+  {
+   "audio": "2014/MIDI-UNPROCESSED_14-15_R1_2014_MID--AUDIO_15_R1_2014_wav--5.wav",
+   "midi": "2014/MIDI-UNPROCESSED_14-15_R1_2014_MID--AUDIO_15_R1_2014_wav--5.midi",
+   "composer": "Alexander Scriabin",
+   "title": "Fantasy, Op. 28",
+   "duration_s": 486.857152031
+  },
+  {
+   "audio": "2014/MIDI-UNPROCESSED_14-15_R1_2014_MID--AUDIO_15_R1_2014_wav--6.wav",
+   "midi": "2014/MIDI-UNPROCESSED_14-15_R1_2014_MID--AUDIO_15_R1_2014_wav--6.midi",
+   "composer": "Robert Schumann",
+   "title": "Symphonic Etudes, Op. 13",
+   "duration_s": 1650.67409719
+  },
+  {
+   "audio": "2014/MIDI-UNPROCESSED_16-18_R1_2014_MID--AUDIO_18_R1_2014_wav--2.wav",
+   "midi": "2014/MIDI-UNPROCESSED_16-18_R1_2014_MID--AUDIO_18_R1_2014_wav--2.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Sonata No. 28 in A Major, Op. 101 (Complete)",
+   "duration_s": 1098.92518313
+  },
+  {
+   "audio": "2014/MIDI-UNPROCESSED_16-18_R1_2014_MID--AUDIO_18_R1_2014_wav--4.wav",
+   "midi": "2014/MIDI-UNPROCESSED_16-18_R1_2014_MID--AUDIO_18_R1_2014_wav--4.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Etude in A Minor, Op. 25, No. 11",
+   "duration_s": 221.737224844
+  },
+  {
+   "audio": "2014/MIDI-UNPROCESSED_19-20-21_R2_2014_MID--AUDIO_21_R2_2014_wav.wav",
+   "midi": "2014/MIDI-UNPROCESSED_19-20-21_R2_2014_MID--AUDIO_21_R2_2014_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in C Minor, D. 958 (Complete)",
+   "duration_s": 1766.21885344
+  },
+  {
+   "audio": "2014/MIDI-UNPROCESSED_21-22_R1_2014_MID--AUDIO_21_R1_2014_wav--2.wav",
+   "midi": "2014/MIDI-UNPROCESSED_21-22_R1_2014_MID--AUDIO_21_R1_2014_wav--2.midi",
+   "composer": "Edvard Grieg",
+   "title": "Lyric Piece in E Minor, \u201cWaltz,\u201d Op. 38 No. 7",
+   "duration_s": 75.8452767188
+  },
+  {
+   "audio": "2014/MIDI-UNPROCESSED_21-22_R1_2014_MID--AUDIO_22_R1_2014_wav--2.wav",
+   "midi": "2014/MIDI-UNPROCESSED_21-22_R1_2014_MID--AUDIO_22_R1_2014_wav--2.midi",
+   "composer": "Franz Liszt",
+   "title": "Ballade No. 2 in B Minor, S. 171",
+   "duration_s": 856.576333594
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R1_D1-1-8_mid--AUDIO-from_mp3_02_R1_2015_wav--6.wav",
+   "midi": "2015/MIDI-Unprocessed_R1_D1-1-8_mid--AUDIO-from_mp3_02_R1_2015_wav--6.midi",
+   "composer": "Franz Liszt",
+   "title": "Grandes \u00e8tudes de Paganini No. 3 \"La Campanella\", S. 141",
+   "duration_s": 276.421875
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R1_D1-1-8_mid--AUDIO-from_mp3_04_R1_2015_wav--4.wav",
+   "midi": "2015/MIDI-Unprocessed_R1_D1-1-8_mid--AUDIO-from_mp3_04_R1_2015_wav--4.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Etude Op. 25 No. 12",
+   "duration_s": 136.692708333
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R1_D1-1-8_mid--AUDIO-from_mp3_05_R1_2015_wav--5.wav",
+   "midi": "2015/MIDI-Unprocessed_R1_D1-1-8_mid--AUDIO-from_mp3_05_R1_2015_wav--5.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Scherzo No. 3 in C-sharp Minor, Op. 39",
+   "duration_s": 418.929166667
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R1_D1-1-8_mid--AUDIO-from_mp3_07_R1_2015_wav--4.wav",
+   "midi": "2015/MIDI-Unprocessed_R1_D1-1-8_mid--AUDIO-from_mp3_07_R1_2015_wav--4.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Scherzo No. 2 in B-flat Major, Op. 31",
+   "duration_s": 581.988541667
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R1_D1-1-8_mid--AUDIO-from_mp3_08_R1_2015_wav--1.wav",
+   "midi": "2015/MIDI-Unprocessed_R1_D1-1-8_mid--AUDIO-from_mp3_08_R1_2015_wav--1.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "English Suite No. 2  in A Minor, BWV 807, I. Prelude",
+   "duration_s": 285.801041667
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R1_D1-9-12_mid--AUDIO-from_mp3_11_R1_2015_wav--1.wav",
+   "midi": "2015/MIDI-Unprocessed_R1_D1-9-12_mid--AUDIO-from_mp3_11_R1_2015_wav--1.midi",
+   "composer": "Wolfgang Amadeus Mozart",
+   "title": "Sonata in F Major, K 332 (Complete)",
+   "duration_s": 908.790625
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R1_D1-9-12_mid--AUDIO-from_mp3_12_R1_2015_wav--5.wav",
+   "midi": "2015/MIDI-Unprocessed_R1_D1-9-12_mid--AUDIO-from_mp3_12_R1_2015_wav--5.midi",
+   "composer": "Franz Liszt",
+   "title": "Grandes \u00e8tudes de Paganini No. 3 La Campanella, S. 141",
+   "duration_s": 262.686458333
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R1_D2-13-20_mid--AUDIO-from_mp3_14_R1_2015_wav--1.wav",
+   "midi": "2015/MIDI-Unprocessed_R1_D2-13-20_mid--AUDIO-from_mp3_14_R1_2015_wav--1.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "Prelude and Fugue in E-flat Minor, WTC I, BWV 853",
+   "duration_s": 545.822916667
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R1_D2-13-20_mid--AUDIO-from_mp3_14_R1_2015_wav--2.wav",
+   "midi": "2015/MIDI-Unprocessed_R1_D2-13-20_mid--AUDIO-from_mp3_14_R1_2015_wav--2.midi",
+   "composer": "Joseph Haydn",
+   "title": "Sonata in E-flat Major, Hob. XVI: 52, I. Allegro",
+   "duration_s": 339.421875
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R1_D2-13-20_mid--AUDIO-from_mp3_17_R1_2015_wav--1.wav",
+   "midi": "2015/MIDI-Unprocessed_R1_D2-13-20_mid--AUDIO-from_mp3_17_R1_2015_wav--1.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "Prelude and Fugue in C Major, WTC  II, BWV 870",
+   "duration_s": 233.179166667
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R1_D2-13-20_mid--AUDIO-from_mp3_18_R1_2015_wav--2.wav",
+   "midi": "2015/MIDI-Unprocessed_R1_D2-13-20_mid--AUDIO-from_mp3_18_R1_2015_wav--2.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Etude Op. 25 No. 11",
+   "duration_s": 210.821875
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R1_D2-13-20_mid--AUDIO-from_mp3_18_R1_2015_wav--4.wav",
+   "midi": "2015/MIDI-Unprocessed_R1_D2-13-20_mid--AUDIO-from_mp3_18_R1_2015_wav--4.midi",
+   "composer": "Franz Liszt",
+   "title": "Tarantella",
+   "duration_s": 545.376041667
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R1_D2-13-20_mid--AUDIO-from_mp3_19_R1_2015_wav--3.wav",
+   "midi": "2015/MIDI-Unprocessed_R1_D2-13-20_mid--AUDIO-from_mp3_19_R1_2015_wav--3.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Etude Op. 25 No. 6",
+   "duration_s": 127.005208333
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R1_D2-13-20_mid--AUDIO-from_mp3_20_R1_2015_wav--2.wav",
+   "midi": "2015/MIDI-Unprocessed_R1_D2-13-20_mid--AUDIO-from_mp3_20_R1_2015_wav--2.midi",
+   "composer": "Wolfgang Amadeus Mozart",
+   "title": "Sonata in C Major, K 330, I. Allegro moderato",
+   "duration_s": 257.267708333
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R1_D2-21-22_mid--AUDIO-from_mp3_21_R1_2015_wav--2.wav",
+   "midi": "2015/MIDI-Unprocessed_R1_D2-21-22_mid--AUDIO-from_mp3_21_R1_2015_wav--2.midi",
+   "composer": "Joseph Haydn",
+   "title": "Sonata in C Major, Hob. XVI: 50, I. Allegro",
+   "duration_s": 314.383333333
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R1_D2-21-22_mid--AUDIO-from_mp3_21_R1_2015_wav--4.wav",
+   "midi": "2015/MIDI-Unprocessed_R1_D2-21-22_mid--AUDIO-from_mp3_21_R1_2015_wav--4.midi",
+   "composer": "Franz Schubert / Leopold Godowsky",
+   "title": "Moment Musical Op. 94 No. 3 in F-sharp Minor",
+   "duration_s": 126.815625
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R1_D2-21-22_mid--AUDIO-from_mp3_21_R1_2015_wav--5.wav",
+   "midi": "2015/MIDI-Unprocessed_R1_D2-21-22_mid--AUDIO-from_mp3_21_R1_2015_wav--5.midi",
+   "composer": "Johann Strauss / Alfred Gr\u00fcnfeld",
+   "title": "Soiree de Vienne, Op. 56 (Concert Paraphrase on the overture from Die Fledermaus)",
+   "duration_s": 373.027083333
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R1_D2-21-22_mid--AUDIO-from_mp3_22_R1_2015_wav--5.wav",
+   "midi": "2015/MIDI-Unprocessed_R1_D2-21-22_mid--AUDIO-from_mp3_22_R1_2015_wav--5.midi",
+   "composer": "Franz Liszt",
+   "title": "Hungarian Rhapsody No. 10 in E-flat Major, S. 244/10",
+   "duration_s": 335.35
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R2_D1-2-3-6-7-8-11_mid--AUDIO-from_mp3_03_R2_2015_wav--2.wav",
+   "midi": "2015/MIDI-Unprocessed_R2_D1-2-3-6-7-8-11_mid--AUDIO-from_mp3_03_R2_2015_wav--2.midi",
+   "composer": "Felix Mendelssohn",
+   "title": "Variations Serieuses, Op. 54",
+   "duration_s": 677.239583333
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R2_D1-2-3-6-7-8-11_mid--AUDIO-from_mp3_06_R2_2015_wav--2.wav",
+   "midi": "2015/MIDI-Unprocessed_R2_D1-2-3-6-7-8-11_mid--AUDIO-from_mp3_06_R2_2015_wav--2.midi",
+   "composer": "Felix Mendelssohn",
+   "title": "Variations s\u00e9rieuses, Op. 54",
+   "duration_s": 623.717708333
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R2_D1-2-3-6-7-8-11_mid--AUDIO-from_mp3_07_R2_2015_wav--1.wav",
+   "midi": "2015/MIDI-Unprocessed_R2_D1-2-3-6-7-8-11_mid--AUDIO-from_mp3_07_R2_2015_wav--1.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "Italian Concerto, BWV 971 (Complete)",
+   "duration_s": 771.034375
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R2_D2-12-13-15_mid--AUDIO-from_mp3_12_R2_2015_wav--1.wav",
+   "midi": "2015/MIDI-Unprocessed_R2_D2-12-13-15_mid--AUDIO-from_mp3_12_R2_2015_wav--1.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Thirty-Two Variations in C Minor, WoO 80",
+   "duration_s": 578.201041667
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R2_D2-12-13-15_mid--AUDIO-from_mp3_13_R2_2015_wav--3.wav",
+   "midi": "2015/MIDI-Unprocessed_R2_D2-12-13-15_mid--AUDIO-from_mp3_13_R2_2015_wav--3.midi",
+   "composer": "Franz Schubert",
+   "title": "Impromptu Op. 90 No. 3 in G-flat Major",
+   "duration_s": 302.311458333
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R2_D2-12-13-15_mid--AUDIO-from_mp3_15_R2_2015_wav--2.wav",
+   "midi": "2015/MIDI-Unprocessed_R2_D2-12-13-15_mid--AUDIO-from_mp3_15_R2_2015_wav--2.midi",
+   "composer": "Felix Mendelssohn",
+   "title": "Variations s\u00e9rieuses, Op. 54",
+   "duration_s": 709.402083333
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R2_D2-12-13-15_mid--AUDIO-from_mp3_15_R2_2015_wav--3.wav",
+   "midi": "2015/MIDI-Unprocessed_R2_D2-12-13-15_mid--AUDIO-from_mp3_15_R2_2015_wav--3.midi",
+   "composer": "Robert Schumann",
+   "title": "Symphonic Etudes, Op. 13",
+   "duration_s": 1058.59166667
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R2_D2-19-21-22_mid--AUDIO-from_mp3_22_R2_2015_wav--1.wav",
+   "midi": "2015/MIDI-Unprocessed_R2_D2-19-21-22_mid--AUDIO-from_mp3_22_R2_2015_wav--1.midi",
+   "composer": "Franz Schubert",
+   "title": "Impromptu Op. 90 No. 2 in E-flat Major",
+   "duration_s": 287.720833333
+  },
+  {
+   "audio": "2015/MIDI-Unprocessed_R2_D2-19-21-22_mid--AUDIO-from_mp3_22_R2_2015_wav--3.wav",
+   "midi": "2015/MIDI-Unprocessed_R2_D2-19-21-22_mid--AUDIO-from_mp3_22_R2_2015_wav--3.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Scherzo No. 2 in B-flat Minor, Op. 31",
+   "duration_s": 580.788541667
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_041_PIANO041_MID--AUDIO-split_07-06-17_Piano-e_1-01_wav--2.wav",
+   "midi": "2017/MIDI-Unprocessed_041_PIANO041_MID--AUDIO-split_07-06-17_Piano-e_1-01_wav--2.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Sonata No. 21, Op. 53, \"Waldstein\", I. Allegro con brio",
+   "duration_s": 473.193194162
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_044_PIANO044_MID--AUDIO-split_07-06-17_Piano-e_1-04_wav--3.wav",
+   "midi": "2017/MIDI-Unprocessed_044_PIANO044_MID--AUDIO-split_07-06-17_Piano-e_1-04_wav--3.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Etude Op. 10 No. 4 in C-sharp Minor",
+   "duration_s": 123.041063763
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_047_PIANO047_MID--AUDIO-split_07-06-17_Piano-e_2-04_wav--1.wav",
+   "midi": "2017/MIDI-Unprocessed_047_PIANO047_MID--AUDIO-split_07-06-17_Piano-e_2-04_wav--1.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Sonata No. 7, Op. 10 No. 3 in D Major, I. Presto",
+   "duration_s": 304.532695817
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_047_PIANO047_MID--AUDIO-split_07-06-17_Piano-e_2-04_wav--3.wav",
+   "midi": "2017/MIDI-Unprocessed_047_PIANO047_MID--AUDIO-split_07-06-17_Piano-e_2-04_wav--3.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "Prelude and Fugue in E-flat Minor, WTC I, BWV 853",
+   "duration_s": 483.489083883
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_051_PIANO051_MID--AUDIO-split_07-06-17_Piano-e_3-02_wav--3.wav",
+   "midi": "2017/MIDI-Unprocessed_051_PIANO051_MID--AUDIO-split_07-06-17_Piano-e_3-02_wav--3.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Etude Op. 25 No. 11 in A Minor",
+   "duration_s": 219.964734133
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_051_PIANO051_MID--AUDIO-split_07-06-17_Piano-e_3-02_wav--4.wav",
+   "midi": "2017/MIDI-Unprocessed_051_PIANO051_MID--AUDIO-split_07-06-17_Piano-e_3-02_wav--4.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Ballade No. 4 in F Minor, Op. 52",
+   "duration_s": 641.490446425
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_052_PIANO052_MID--AUDIO-split_07-06-17_Piano-e_3-03_wav--1.wav",
+   "midi": "2017/MIDI-Unprocessed_052_PIANO052_MID--AUDIO-split_07-06-17_Piano-e_3-03_wav--1.midi",
+   "composer": "Franz Liszt",
+   "title": "Trois Etudes de Concert \"La leggierezza\", S.144",
+   "duration_s": 286.726159138
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_056_PIANO056_MID--AUDIO-split_07-07-17_Piano-e_1-05_wav--2.wav",
+   "midi": "2017/MIDI-Unprocessed_056_PIANO056_MID--AUDIO-split_07-07-17_Piano-e_1-05_wav--2.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Etude Op. 25 No. 1 in A-flat Major",
+   "duration_s": 147.718293271
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_056_PIANO056_MID--AUDIO-split_07-07-17_Piano-e_1-05_wav--3.wav",
+   "midi": "2017/MIDI-Unprocessed_056_PIANO056_MID--AUDIO-split_07-07-17_Piano-e_1-05_wav--3.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Sonata No. 21, Op. 53, \"Waldstein\", I. Allegro con brio",
+   "duration_s": 501.518910067
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_056_PIANO056_MID--AUDIO-split_07-07-17_Piano-e_1-05_wav--4.wav",
+   "midi": "2017/MIDI-Unprocessed_056_PIANO056_MID--AUDIO-split_07-07-17_Piano-e_1-05_wav--4.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Scherzo No. 2 in B-flat Major, Op. 31",
+   "duration_s": 558.0485476
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_057_PIANO057_MID--AUDIO-split_07-07-17_Piano-e_1-07_wav--1.wav",
+   "midi": "2017/MIDI-Unprocessed_057_PIANO057_MID--AUDIO-split_07-07-17_Piano-e_1-07_wav--1.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "Prelude and Fugue in G Major, WTC I, BWV 860",
+   "duration_s": 223.305529729
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_057_PIANO057_MID--AUDIO-split_07-07-17_Piano-e_1-07_wav--2.wav",
+   "midi": "2017/MIDI-Unprocessed_057_PIANO057_MID--AUDIO-split_07-07-17_Piano-e_1-07_wav--2.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Sonata No. 17, Op. 31 No. 2 in D Minor \"Tempest\", I. Largo-Allegro",
+   "duration_s": 384.556876346
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_058_PIANO058_MID--AUDIO-split_07-07-17_Piano-e_2-02_wav--1.wav",
+   "midi": "2017/MIDI-Unprocessed_058_PIANO058_MID--AUDIO-split_07-07-17_Piano-e_2-02_wav--1.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "Prelude and Fugue in E-flat Minor WTC I, BWV 853",
+   "duration_s": 511.423776062
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_058_PIANO058_MID--AUDIO-split_07-07-17_Piano-e_2-02_wav--5.wav",
+   "midi": "2017/MIDI-Unprocessed_058_PIANO058_MID--AUDIO-split_07-07-17_Piano-e_2-02_wav--5.midi",
+   "composer": "Georges Bizet / Moritz Moszkowski",
+   "title": "Chanson Boheme de l'Opera \"Carmen\" by Georges Bizet",
+   "duration_s": 336.530402275
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_059_PIANO059_MID--AUDIO-split_07-07-17_Piano-e_2-03_wav--2.wav",
+   "midi": "2017/MIDI-Unprocessed_059_PIANO059_MID--AUDIO-split_07-07-17_Piano-e_2-03_wav--2.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Sonata No. 21, Op. 53, \"Waldstein\", I. Allegro con brio",
+   "duration_s": 480.396150321
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_062_PIANO062_MID--AUDIO-split_07-07-17_Piano-e_2-07_wav--1.wav",
+   "midi": "2017/MIDI-Unprocessed_062_PIANO062_MID--AUDIO-split_07-07-17_Piano-e_2-07_wav--1.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Sonata No. 21, Op. 53, \"Waldstein\", I. Allegro con brio",
+   "duration_s": 488.333077242
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_066_PIANO066_MID--AUDIO-split_07-07-17_Piano-e_3-02_wav--1.wav",
+   "midi": "2017/MIDI-Unprocessed_066_PIANO066_MID--AUDIO-split_07-07-17_Piano-e_3-02_wav--1.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "Prelude and Fugue in F Major, WTC II, BWV 880",
+   "duration_s": 302.413048083
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_067_PIANO067_MID--AUDIO-split_07-07-17_Piano-e_3-03_wav--3.wav",
+   "midi": "2017/MIDI-Unprocessed_067_PIANO067_MID--AUDIO-split_07-07-17_Piano-e_3-03_wav--3.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Etude Op. 10 No. 4 in C-sharp Minor",
+   "duration_s": 112.612696058
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_067_PIANO067_MID--AUDIO-split_07-07-17_Piano-e_3-03_wav--4.wav",
+   "midi": "2017/MIDI-Unprocessed_067_PIANO067_MID--AUDIO-split_07-07-17_Piano-e_3-03_wav--4.midi",
+   "composer": "Franz Liszt",
+   "title": "Paraphrase de concert sur Rigoletto, S.434",
+   "duration_s": 421.584472688
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_070_PIANO070_MID--AUDIO-split_07-08-17_Piano-e_1-02_wav--1.wav",
+   "midi": "2017/MIDI-Unprocessed_070_PIANO070_MID--AUDIO-split_07-08-17_Piano-e_1-02_wav--1.midi",
+   "composer": "Franz Schubert",
+   "title": "Impromptu Op. 90 No. 2 in E-flat Major, D. 899",
+   "duration_s": 287.37038675
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_073_PIANO073_MID--AUDIO-split_07-08-17_Piano-e_2-02_wav--2.wav",
+   "midi": "2017/MIDI-Unprocessed_073_PIANO073_MID--AUDIO-split_07-08-17_Piano-e_2-02_wav--2.midi",
+   "composer": "Franz Schubert",
+   "title": "Impromptu Op. 90 No. 3 in G-flat Major, D. 899",
+   "duration_s": 366.462947912
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_075_PIANO075_MID--AUDIO-split_07-08-17_Piano-e_2-06_wav--2.wav",
+   "midi": "2017/MIDI-Unprocessed_075_PIANO075_MID--AUDIO-split_07-08-17_Piano-e_2-06_wav--2.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Thirty-Two Variations in C Minor, WoO 80",
+   "duration_s": 607.643390054
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_078_PIANO078_MID--AUDIO-split_07-09-17_Piano-e_1-02_wav--1.wav",
+   "midi": "2017/MIDI-Unprocessed_078_PIANO078_MID--AUDIO-split_07-09-17_Piano-e_1-02_wav--1.midi",
+   "composer": "Ludwig van Beethoven",
+   "title": "Thirty-Two Variations in C Minor, WoO 80",
+   "duration_s": 599.888086175
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_082_PIANO082_MID--AUDIO-split_07-09-17_Piano-e_2_-04_wav--2.wav",
+   "midi": "2017/MIDI-Unprocessed_082_PIANO082_MID--AUDIO-split_07-09-17_Piano-e_2_-04_wav--2.midi",
+   "composer": "Fr\u00e9d\u00e9ric Chopin",
+   "title": "Andante spianato e grande polonaise, Op. 22",
+   "duration_s": 824.448951633
+  },
+  {
+   "audio": "2017/MIDI-Unprocessed_083_PIANO083_MID--AUDIO-split_07-09-17_Piano-e_2_-06_wav--2.wav",
+   "midi": "2017/MIDI-Unprocessed_083_PIANO083_MID--AUDIO-split_07-09-17_Piano-e_2_-06_wav--2.midi",
+   "composer": "Domenico Scarlatti",
+   "title": "Sonata in G Major, K. 455",
+   "duration_s": 96.3852114708
+  },
+  {
+   "audio": "2018/MIDI-Unprocessed_Recital1-3_MID--AUDIO_01_R1_2018_wav--4.wav",
+   "midi": "2018/MIDI-Unprocessed_Recital1-3_MID--AUDIO_01_R1_2018_wav--4.midi",
+   "composer": "Alexander Scriabin",
+   "title": "Sonata No. 2 in G-sharp Minor, Op. 19",
+   "duration_s": 701.147803125
+  },
+  {
+   "audio": "2018/MIDI-Unprocessed_Recital13-15_MID--AUDIO_13_R1_2018_wav--1.wav",
+   "midi": "2018/MIDI-Unprocessed_Recital13-15_MID--AUDIO_13_R1_2018_wav--1.midi",
+   "composer": "Wolfgang Amadeus Mozart",
+   "title": "Sonata in C Minor, K. 457",
+   "duration_s": 1070.4476475
+  },
+  {
+   "audio": "2018/MIDI-Unprocessed_Recital13-15_MID--AUDIO_14_R1_2018_wav--1.wav",
+   "midi": "2018/MIDI-Unprocessed_Recital13-15_MID--AUDIO_14_R1_2018_wav--1.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "Italian Concerto, BWV 971",
+   "duration_s": 732.789064219
+  },
+  {
+   "audio": "2018/MIDI-Unprocessed_Recital17-19_MID--AUDIO_19_R1_2018_wav--4.wav",
+   "midi": "2018/MIDI-Unprocessed_Recital17-19_MID--AUDIO_19_R1_2018_wav--4.midi",
+   "composer": "Franz Liszt",
+   "title": "Venezia e Napoli, S. 162",
+   "duration_s": 990.913806094
+  },
+  {
+   "audio": "2018/MIDI-Unprocessed_Recital17-19_MID--AUDIO_19_R1_2018_wav--6.wav",
+   "midi": "2018/MIDI-Unprocessed_Recital17-19_MID--AUDIO_19_R1_2018_wav--6.midi",
+   "composer": "Sergei Rachmaninoff",
+   "title": "Preludes Op. 23, Nos. 2, 4 and 5",
+   "duration_s": 700.402611563
+  },
+  {
+   "audio": "2018/MIDI-Unprocessed_Recital5-7_MID--AUDIO_07_R1_2018_wav--1.wav",
+   "midi": "2018/MIDI-Unprocessed_Recital5-7_MID--AUDIO_07_R1_2018_wav--1.midi",
+   "composer": "Joseph Haydn",
+   "title": "Sonata in F Major, Hob. XVI:23",
+   "duration_s": 945.389011875
+  },
+  {
+   "audio": "2018/MIDI-Unprocessed_Recital5-7_MID--AUDIO_07_R1_2018_wav--4.wav",
+   "midi": "2018/MIDI-Unprocessed_Recital5-7_MID--AUDIO_07_R1_2018_wav--4.midi",
+   "composer": "Modest Mussorgsky",
+   "title": "Pictures at an Exhibition",
+   "duration_s": 1823.15789906
+  },
+  {
+   "audio": "2018/MIDI-Unprocessed_Recital8_MID--AUDIO_08_R1_2018_wav--3.wav",
+   "midi": "2018/MIDI-Unprocessed_Recital8_MID--AUDIO_08_R1_2018_wav--3.midi",
+   "composer": "Johann Sebastian Bach",
+   "title": "Toccata in C Minor, BWV 911",
+   "duration_s": 621.090457969
+  },
+  {
+   "audio": "2018/MIDI-Unprocessed_Recital9-11_MID--AUDIO_11_R1_2018_wav--5.wav",
+   "midi": "2018/MIDI-Unprocessed_Recital9-11_MID--AUDIO_11_R1_2018_wav--5.midi",
+   "composer": "Robert Schumann",
+   "title": "Fantasie Op. 17",
+   "duration_s": 1885.56836016
+  },
+  {
+   "audio": "2018/MIDI-Unprocessed_Schubert1-3_MID--AUDIO_02_R2_2018_wav.wav",
+   "midi": "2018/MIDI-Unprocessed_Schubert1-3_MID--AUDIO_02_R2_2018_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in A Minor, D845",
+   "duration_s": 1846.46449969
+  },
+  {
+   "audio": "2018/MIDI-Unprocessed_Schubert10-12_MID--AUDIO_18_R2_2018_wav.wav",
+   "midi": "2018/MIDI-Unprocessed_Schubert10-12_MID--AUDIO_18_R2_2018_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in G Major D894",
+   "duration_s": 1990.15425984
+  },
+  {
+   "audio": "2018/MIDI-Unprocessed_Schubert4-6_MID--AUDIO_09_R2_2018_wav.wav",
+   "midi": "2018/MIDI-Unprocessed_Schubert4-6_MID--AUDIO_09_R2_2018_wav.midi",
+   "composer": "Franz Schubert",
+   "title": "Sonata in B-flat Major, D960",
+   "duration_s": 2561.10988547
+  }
+ ]
+}

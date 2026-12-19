@@ -103,6 +103,38 @@ class SimulatedPerformance:
         return midi_path, npz_path
 
 
+SNAP_Q = 1e-9
+"""Positions closer than this (quarters) are the same position, up to rounding."""
+
+
+def _up_to(
+    grid: NDArray[np.float64], grid_time: NDArray[np.float64], end: float
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """The tempo grid cut at ``end``, with ``end`` itself sampled exactly.
+
+    A hesitation can sit between the last grid point and the passage end, where
+    interpolating the grid would clamp its time and repeat a sample time.
+    """
+    keep = grid < end - SNAP_Q  # a grid point equal to the end up to rounding is the end
+    return (
+        np.append(grid[keep], end),
+        np.append(grid_time[keep], float(np.interp(end, grid, grid_time))),
+    )
+
+
+def _snap_to(grid: NDArray[np.float64], hesitations: dict[float, float]) -> dict[float, float]:
+    """Move hesitation positions that equal a grid point up to rounding onto it.
+
+    Otherwise e.g. ``-2.8e-17`` and ``0.0`` would be two samples at the same time.
+    """
+    out: dict[float, float] = {}
+    for q, delay in hesitations.items():
+        k = int(np.argmin(np.abs(grid - q))) if len(grid) else -1
+        key = float(grid[k]) if k >= 0 and abs(grid[k] - q) < SNAP_Q else q
+        out[key] = max(out.get(key, 0.0), delay)
+    return out
+
+
 def _segment_samples(
     grid: NDArray[np.float64],
     grid_time: NDArray[np.float64],
@@ -113,6 +145,7 @@ def _segment_samples(
     A hesitation of ``d`` seconds before the event at ``q`` means the position reaches
     ``q`` at the undelayed time and stays there for ``d`` seconds until the notes sound.
     """
+    hesitations = _snap_to(grid, hesitations)
     positions = np.union1d(grid, np.fromiter(hesitations, dtype=np.float64))
     base = np.interp(positions, grid, grid_time)
     times = base.copy()
@@ -279,8 +312,7 @@ def simulate_performance(
         }
         timing = _PassageTiming(grid, grid_time, hesitations, clock)
 
-        keep = grid <= passage.end
-        seg_time, seg_pos = _segment_samples(grid[keep], grid_time[keep], hesitations)
+        seg_time, seg_pos = _segment_samples(*_up_to(grid, grid_time, passage.end), hesitations)
         segments.append(Segment(seg_time + clock, seg_pos))
 
         rows, passage_missed, dyn_level = _play_notes(

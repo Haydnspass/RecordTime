@@ -135,3 +135,41 @@ def test_save_roundtrip(tmp_path: Path, toy_score: Score):
     midi = read_midi_notes(midi_path)
     assert len(midi) == len(perf.notes)
     np.testing.assert_allclose(midi[:, 0], perf.notes["onset"], atol=1e-3)
+
+
+def test_hesitation_just_before_a_passage_end():
+    """Regression: a hesitation past the last tempo-grid point gave duplicate times."""
+    from recordtime import Score
+
+    rng = np.random.default_rng(0)
+    onset = np.cumsum(rng.uniform(0.05, 0.7, 200))  # irregular positions, off any grid
+    score = Score.from_arrays(onset, np.full(200, 0.1), rng.integers(40, 90, 200))
+    cfg = SimulationConfig.practice(100.0)
+    cfg = replace(cfg, errors=replace(cfg.errors, p_hesitation=0.5))
+    for seed in range(40):
+        perf = simulate_performance(score, cfg, rng=seed)
+        for seg in perf.trajectory.segments:
+            assert np.all(np.diff(seg.time) > 0)
+
+
+def test_hesitation_on_a_grid_point_up_to_rounding():
+    """Regression: an event at -2.8e-17 next to grid point 0.0 gave duplicate times."""
+    from recordtime.simulate.performance import _segment_samples
+
+    grid = np.array([-0.0625, 0.0, 0.0625, 0.125])
+    grid_time = np.array([0.0, 0.1, 0.2, 0.3])
+    times, positions = _segment_samples(grid, grid_time, {-2.7755575615628914e-17: 0.5})
+    assert np.all(np.diff(times) > 0)
+    assert np.all(np.diff(positions) >= 0)
+    np.testing.assert_allclose(times, [0.0, 0.1, 0.6, 0.7, 0.8])
+
+
+def test_passage_end_on_a_grid_point_up_to_rounding():
+    """Regression: a passage ending at 1.4e-17 next to grid point 0.0."""
+    from recordtime.simulate.performance import _up_to
+
+    grid = np.array([-0.125, -0.0625, 0.0, 0.0625])
+    grid_time = np.array([0.0, 0.1, 0.2, 0.3])
+    q, t = _up_to(grid, grid_time, 1.3877787807814457e-17)
+    np.testing.assert_allclose(q, [-0.125, -0.0625, 0.0], atol=1e-12)
+    assert np.all(np.diff(t) > 0)
