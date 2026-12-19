@@ -54,8 +54,23 @@ Data and evaluation foundations:
   - real performances from the [ASAP dataset](https://github.com/fosfrancesco/asap-dataset),
     evaluated at annotated beats where a note starts (the true position is known only at
     beats, and at a beat without a new note a follower cannot know it yet);
+  - the same real performances with their recorded audio from
+    [MAESTRO](https://magenta.tensorflow.org/datasets/maestro), where available
+    (`--maestro-root`), for audio followers;
   - every follower runs on every case; results per case (`results.jsonl`) and a summary
-    table (`summary.md`) with accuracy, recovery after restarts and run time.
+    table (`summary.md`) with accuracy, recovery after restarts, how often a follower sits
+    in a look-alike passage, and run time. Audio followers synthesize the score with
+    `--score-soundfont`; pick a piano that did not render the benchmark audio.
+- **Splits by piece** (`splits/asap.json`, `recordtime.benchmark.splits`): ASAP's 235
+  pieces are divided into train (150), validation (34) and test (50) by piece, never by
+  performance, with repeat variants of a piece kept together. Composers with fewer than
+  five pieces (Rachmaninoff, Ravel, Debussy, Scriabin, ...) are test-only, to check that
+  results carry over to unfamiliar styles. The user's own pieces form a separate `own`
+  group, used for testing only. Develop and tune on `val`; report `test` and `own`.
+- **Repeated passages** (`recordtime.repeats`): finds long repeats and positions that
+  sound the same as others given the last few chords, where a restart is ambiguous
+  (`recordtime info` warns about them), and ranks candidate restart points by how players
+  practise: going back a short way, recently practised spots and phrase beginnings first.
 
 ## Development
 
@@ -89,8 +104,18 @@ Build and run the benchmark (with a local copy of ASAP for real performances):
 ```bash
 uv run recordtime benchmark build bench/ \
     -s ballade=path/to/ballade.musicxml -s nocturne=path/to/op48-1.mxl@50 \
-    --asap-root path/to/asap --asap-piece Chopin/Ballades/1 --soundfont piano.sf2
-uv run recordtime benchmark run bench/ -j 8          # default followers
+    --asap-root path/to/asap --asap-piece Chopin/Ballades/1 --maestro-root path/to/maestro \
+    --soundfont piano.sf2
+uv run recordtime benchmark run bench/ -j 8 --score-soundfont other-piano.sf2
+
+# a broad benchmark: every validation piece of ASAP, simulated and real, plus your pieces
+git clone --depth 1 https://github.com/fosfrancesco/asap-dataset data/asap
+uv run recordtime benchmark fetch-maestro data/maestro --asap-root data/asap \
+    --split-file splits/asap.json --split val --max-per-piece 2
+uv run recordtime benchmark build bench-val/ --asap-root data/asap \
+    --split-file splits/asap.json --split val --max-real-per-piece 2 --simulate-asap \
+    --n-performance 1 --n-practice 1 --maestro-root data/maestro \
+    -s my-piece=scores/mine.mxl --soundfont piano.sf2
 uv run recordtime benchmark run bench/ -f mm-audio-arzt --kind practice
 ```
 

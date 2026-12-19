@@ -21,17 +21,18 @@ def run_sequential(
     *,
     chord_window_s: float = 0.05,
     qpm: float | None = None,
+    soundfont: Path | None = None,
 ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
     """Assume every performed chord is the next score event.
 
     Onsets closer than ``chord_window_s`` count as one chord. There is no pitch matching
     at all, so missed, extra and wrong notes and every jump throw it off for good.
-    ``qpm`` is accepted for a uniform follower interface and ignored.
+    ``qpm`` and ``soundfont`` are accepted for a uniform follower interface and ignored.
 
     Returns:
         ``(report_times, report_positions)`` as for any follower.
     """
-    del qpm
+    del qpm, soundfont
     score = load_score(score_file)
     onsets = np.sort(read_midi_notes(performance_file)[:, 0])
     if not len(onsets):

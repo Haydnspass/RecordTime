@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import json
+from concurrent.futures import Future
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
@@ -82,6 +83,7 @@ def fake_asap(tmp_path: Path, toy_score: Score) -> Path:
                 "midi_performance": f"Composer/Piece/{name}.mid",
                 "performance_annotations": f"Composer/Piece/{name}_annotations.txt",
                 "midi_score_annotations": "Composer/Piece/midi_score_annotations.txt",
+                "maestro_audio_performance": "" if drop else f"{{maestro}}/2017/{name}.wav",
             }
         )
     with (root / "metadata.csv").open("w", newline="") as f:
@@ -238,3 +240,184 @@ def test_beats_without_notes_are_not_evaluated(tmp_path: Path):
     # at 120 qpm: notes at 0, 1.0 and 1.25 s; beats every 0.5 s
     beats = np.arange(0.0, 2.0, 0.5)
     np.testing.assert_allclose(_beats_with_notes(beats, midi), [0.0, 1.0])
+
+
+def test_recorded_cases_use_maestro_audio(tmp_path: Path, fake_asap: Path):
+    import soundfile as sf
+
+    maestro = tmp_path / "maestro"
+    (maestro / "2017").mkdir(parents=True)
+    t = np.arange(int(44_100 * 2.0)) / 44_100
+    stereo = np.stack([0.5 * np.sin(2 * np.pi * 440 * t)] * 2, axis=1)
+    sf.write(maestro / "2017" / "Good01.wav", stereo, 44_100)
+
+    bench = build_benchmark(
+        tmp_path / "bench",
+        asap_root=fake_asap,
+        asap_pieces=["Composer/Piece"],
+        maestro_root=maestro,
+        sample_rate=8000,
+    )
+    assert [c.kind for c in bench.cases] == [CaseKind.real, CaseKind.recorded]
+    recorded = bench.cases[1]
+    assert recorded.audio is not None
+    audio, rate = sf.read(bench.root / recorded.audio)
+    assert rate == 8000
+    assert audio.ndim == 1
+    assert len(audio) == 16_000
+    # MIDI followers skip recorded cases (same MIDI as the real case); audio ones do not
+    tasks = run_benchmark(bench, ["sequential"])
+    assert {r["kind"] for r in tasks} == {"real"}
+
+
+def test_parallel_run_passes_the_score_soundfont(tmp_path: Path, monkeypatch, toy_score_midi):
+    """Regression: worker processes once ran without the score SoundFont."""
+    from recordtime.benchmark import runner
+
+    seen = []
+
+    def fake_run_case(root, case, name, *, grace_s, score_soundfont):
+        seen.append(score_soundfont)
+        return {"error": "x", "follower": name, "case": case.id}
+
+    class InlinePool:
+        def __init__(self, _jobs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+        def submit(self, fn, *args, **kwargs):
+            future = Future()
+            future.set_result(fn(*args, **kwargs))
+            return future
+
+    bench = build_benchmark(
+        tmp_path / "b", [PieceSpec.parse(str(toy_score_midi))], n_performance=1, n_practice=0
+    )
+    monkeypatch.setattr(runner, "run_case", fake_run_case)
+    monkeypatch.setattr(runner, "ProcessPoolExecutor", InlinePool)
+    sf2 = tmp_path / "piano.sf2"
+    runner.run_benchmark(bench, ["sequential"], jobs=2, score_soundfont=sf2)
+    assert seen == [sf2]
+
+
+def test_split_pieces_keeps_variants_and_own_pieces_apart():
+    from recordtime.benchmark.splits import split_pieces
+
+    folders = [f"Big/Piece_{i}" for i in range(20)] + [
+        "Big/Piece_3_no_repeat",
+        "Rare/Only",
+        "Chopin/Ballades/1",
+        "Chopin/Etudes/1",
+    ]
+    split = split_pieces(folders, min_composer_pieces=5)
+    assert split["Big/Piece_3"] == split["Big/Piece_3_no_repeat"]
+    assert split["Rare/Only"] == "test"  # a composer with few pieces is held out
+    assert split["Chopin/Ballades/1"] == "own"
+    big = [split[f"Big/Piece_{i}"] for i in range(20)]
+    assert big.count("val") == 3
+    assert big.count("test") == 3
+    assert split == split_pieces(list(reversed(folders)), min_composer_pieces=5)
+    assert split != split_pieces(folders, min_composer_pieces=5, seed=1)
+
+
+def test_build_groups_cases_by_split(tmp_path: Path, fake_asap: Path, toy_score_midi):
+    from recordtime.benchmark.splits import read_split, write_split
+
+    split_file = tmp_path / "split.json"
+    write_split(split_file, {"Composer/Piece": "val"}, seed=0)
+    assert read_split(split_file) == {"Composer/Piece": "val"}
+    out = tmp_path / "bench"
+    result = CliRunner().invoke(
+        app,
+        [
+            "benchmark",
+            "build",
+            str(out),
+            "-s",
+            str(toy_score_midi),
+            "--asap-root",
+            str(fake_asap),
+            "--split-file",
+            str(split_file),
+            "--split",
+            "val",
+            "--simulate-asap",
+            "--max-real-per-piece",
+            "1",
+            "--n-performance",
+            "1",
+            "--n-practice",
+            "0",
+            "--no-audio",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    bench = Benchmark.load(out)
+    by_group = {}
+    for case in bench.cases:
+        by_group.setdefault(case.group, []).append(case.kind)
+    assert by_group == {
+        "val": [CaseKind.real, CaseKind.performance],
+        "own": [CaseKind.performance],
+    }
+    rows = run_benchmark(bench, ["sequential"])
+    assert {(r["group"], r["kind"]) for r in summarize(rows)} == {
+        ("val", "real"),
+        ("val", "performance"),
+        ("own", "performance"),
+    }
+
+
+def test_fetch_maestro_files_reads_only_wanted_members(tmp_path: Path, monkeypatch):
+    import zipfile
+
+    from recordtime.benchmark import maestro
+
+    archive = tmp_path / "m.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("maestro-v3.0.0/2017/a.wav", b"a" * 1000)
+        zf.writestr("maestro-v3.0.0/2018/b.wav", b"b" * 500)
+
+    class LocalFile(maestro._HttpFile):
+        def __init__(self, url: str, **_):
+            self.url, self.pos, self.size = url, 0, archive.stat().st_size
+            self.bytes_read = 0
+
+        def readinto(self, buffer):
+            with archive.open("rb") as f:
+                f.seek(self.pos)
+                data = f.read(len(buffer))
+            buffer[: len(data)] = data
+            self.pos += len(data)
+            return len(data)
+
+    monkeypatch.setattr(maestro, "_HttpFile", LocalFile)
+    out = tmp_path / "out"
+    paths = maestro.fetch_maestro_files(out, ["2018/b.wav"])
+    assert paths == [out / "2018" / "b.wav"]
+    assert paths[0].read_bytes() == b"b" * 500
+    assert not (out / "2017").exists()
+    with pytest.raises(KeyError):
+        maestro.fetch_maestro_files(out, ["missing.wav"])
+
+
+def test_a_piece_given_as_score_and_asap_is_simulated_once(
+    tmp_path: Path, fake_asap: Path, toy_score_midi
+):
+    bench = build_benchmark(
+        tmp_path / "b",
+        [PieceSpec("composer-piece", toy_score_midi)],
+        asap_root=fake_asap,
+        asap_pieces=["Composer/Piece"],
+        simulate_asap=True,
+        n_performance=1,
+        n_practice=0,
+    )
+    kinds = [c.kind for c in bench.cases]
+    assert kinds.count(CaseKind.performance) == 1
+    assert len({c.id for c in bench.cases}) == len(bench.cases)
