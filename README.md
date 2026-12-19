@@ -109,9 +109,13 @@ Data and evaluation foundations:
     with `--method` before settling it.
   - realtime factor on an M1 Max, stereo 44.1 kHz, a new rate every block:
     phase vocoder ~35x, WSOLA ~70x (`recordtime accompany stretch-bench`).
-  - `recordtime.accompany.Steer` turns follower output (quarters, QPM) and a bar map
-    into a recording time and rate: the soloist's tempo over the recording's tempo
-    there, nudged to close small position errors over ~2 s; errors beyond 1 s seek.
+  - tested on tempo curves a live player asks for (from ASAP performance pairs): 0.9x
+    and 1.1x, a +-10 % drift over 8 s, a ritardando from 1.0 to 0.5 over 3 s, a fermata
+    at 0.3x for 1 s, and a new rate every 30 ms in 3 % steps; pitch, clicks and the
+    source played (the integral of the rate) are checked in each.
+  - `recordtime.accompany.Steer` is a stateless adapter for the accompaniment
+    controller: score position (quarters) to recording seconds through the bar map,
+    and tempo (quarters per second) to stretch rate, `qps / recording_qps(position)`.
 
 ## Development
 

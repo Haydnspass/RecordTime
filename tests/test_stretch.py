@@ -14,7 +14,6 @@ from recordtime.accompany import (
     BarTiming,
     PhaseVocoder,
     Steer,
-    SteerConfig,
     Wsola,
 )
 from recordtime.accompany.stretch import (
@@ -232,6 +231,73 @@ def test_faster_than_realtime(method: str):
     assert realtime_factor(method, seconds=3.0, block=256) > 5
 
 
+# --------------------------------------------------------------------------- realistic tempo
+# Rates a live player asks of a recording (ASAP: 3641 pairs of performances of the same
+# piece): global ratio p90 13 %; one-bar deviation p90 22 %; rate change p90 34 %/s,
+# p99 170 %/s (3 % per 30 ms); ritardandi up to 76 % slower over two bars (p99).
+
+BLOCK = 1323  # 30 ms at 44.1 kHz
+
+
+def _scenario(name: str, n_blocks: int) -> np.ndarray:
+    t = np.arange(n_blocks) * BLOCK / SR
+    if name == "constant 0.9":
+        return np.full(n_blocks, 0.9)
+    if name == "constant 1.1":
+        return np.full(n_blocks, 1.1)
+    if name == "drift":  # +-10 % sinusoid over 8 s
+        return 1.0 + 0.1 * np.sin(2 * np.pi * t / 8.0)
+    if name == "ritardando":  # 1.0 -> 0.5 over 3 s
+        return np.interp(t, [0.5, 3.5], [1.0, 0.5])
+    if name == "fermata":  # down to 0.3 for 1 s, then back
+        return np.interp(t, [1.0, 1.3, 2.3, 2.6], [1.0, 0.3, 0.3, 1.0])
+    if name == "jitter":  # a new rate every block, steps of 3 % per 30 ms
+        steps = np.random.default_rng(4).choice([-0.03, 0.03], size=n_blocks)
+        rates = np.empty(n_blocks)
+        rates[0] = 1.0
+        for i in range(1, n_blocks):  # bounce off 0.6 and 1.6
+            r = rates[i - 1] * (1 + steps[i])
+            rates[i] = r if 0.6 < r < 1.6 else rates[i - 1] * (1 - steps[i])
+        return rates
+    raise ValueError(name)
+
+
+SCENARIOS = ["constant 0.9", "constant 1.1", "drift", "ritardando", "fermata", "jitter"]
+
+
+@pytest.mark.parametrize("cls", METHODS)
+@pytest.mark.parametrize("name", SCENARIOS)
+def test_realistic_tempo(cls: StretcherClass, name: str):
+    f0 = 196.0
+    harmonics = [f0 * k for k in range(1, 6)]
+    x = (0.15 * tone(harmonics, 12.0, [1.0, 0.7, 0.5, 0.35, 0.25])).astype(np.float32)
+    n_blocks = round(8.0 * SR / BLOCK)
+    rates = _scenario(name, n_blocks)
+    s = cls(x, SR)
+    start = s.position
+    y = render(s, rates, n_blocks * BLOCK, block=BLOCK)[:, 0]
+
+    # pitch: every 0.5 s window still has its fundamental and partials where they were
+    win = SR // 2
+    for a in range(4096, len(y) - win, win):
+        freqs, mag = spectrum(y[a : a + win])
+        assert dominant(y[a : a + win]) == pytest.approx(f0, abs=2.0)
+        for h in harmonics[1:3]:
+            near = (freqs > h - 20) & (freqs < h + 20)
+            assert freqs[near][np.argmax(mag[near])] == pytest.approx(h, abs=2.0)
+
+    # clicks: no step larger than the source's own largest step
+    assert np.abs(np.diff(y)).max() < 1.2 * np.abs(np.diff(x)).max()
+
+    # duration: the source played equals the integral of the rate over output time,
+    # i.e. each source second takes 1 / rate output seconds
+    played = s.position - start
+    expected = float(np.sum(rates) * BLOCK) + (1 - rates[0]) * s.frame / 2
+    # the heard position trails the newest frames by ~half a frame of rate change
+    slack = s.hop + s.frame / 2 * float(np.abs(np.diff(rates[-8:])).max(initial=0)) + 0.02 * SR
+    assert played == pytest.approx(expected, abs=slack)
+
+
 # --------------------------------------------------------------------------- steering
 
 
@@ -248,48 +314,41 @@ def bar_map() -> BarMap:
 
 def test_steer_maps_quarters_to_recording_time():
     steer = Steer(bar_map())
-    assert steer.seconds_at(0.0) == 1.0
-    assert steer.seconds_at(6.0) == 4.0
-    assert steer.seconds_at(10.0) == 5.5
-    assert steer.seconds_at(14.0) == 7.0  # last bar from its tempo
-    assert steer.seconds_per_quarter(9.0) == 0.25
+    assert steer.source_seconds(0.0) == 1.0
+    np.testing.assert_allclose(steer.source_seconds([6.0, 10.0, 14.0]), [4.0, 5.5, 7.0])
+    assert steer.recording_qps(9.0) == 4.0  # the 1 s bar
+    assert steer.recording_qps(14.0) == 2.0  # last bar from its tempo
 
 
-def test_steer_rate_is_soloist_over_recording_tempo():
+def test_steer_rate_is_controller_over_recording_tempo():
     steer = Steer(bar_map())
-    on_time = steer.update(2.0, 90.0, heard=2.0)
-    assert on_time.seek is None
-    assert on_time.rate == pytest.approx(0.75)  # 90 QPM against the recording's 120
-    fast_bar = steer.update(9.0, 120.0, heard=5.25)
-    assert fast_bar.rate == pytest.approx(0.5)  # the recording plays this bar at 240
+    assert steer.rate(2.0, 1.5) == pytest.approx(0.75)  # 90 QPM against 120
+    np.testing.assert_allclose(steer.rate([9.0, 13.0], [2.0, 2.0]), [0.5, 1.0])
 
 
-def test_steer_nudges_small_errors_and_seeks_big_ones():
-    steer = Steer(bar_map(), SteerConfig(seek_threshold=1.0, horizon=2.0, latency=0.1))
-    behind = steer.update(2.0, 120.0, heard=1.8)  # recording lags by 0.2 s
-    assert behind.seek is None
-    assert behind.rate == pytest.approx(1.1)
-    ahead = steer.update(2.0, 120.0, heard=2.9)
-    assert ahead.rate == pytest.approx(0.75)  # clipped to -25 %
-    restart = steer.update(0.0, 120.0, heard=6.0)
-    assert restart.seek == pytest.approx(1.0 + 0.1)
-    assert restart.error == pytest.approx(-5.0)
+def test_steer_holds_through_a_cut():
+    bars = (
+        BarTiming("1", 0.0, 1.0, 120.0, 1.0, accompaniment_rests=False),
+        BarTiming("2", 4.0, 3.0, None, None, accompaniment_rests=False, skipped=True),
+        BarTiming("3", 8.0, 3.0, 120.0, 1.0, accompaniment_rests=False),
+    )
+    steer = Steer(BarMap("rec.wav", 6.0, 1.0, bars))
+    assert steer.source_seconds(6.0) == 3.0
+    assert steer.rate(6.0, 2.0) == 0.0
+    assert np.isinf(steer.recording_qps(6.0))
 
 
-def test_steer_keeps_a_stretcher_with_the_soloist():
-    """Closed loop: a soloist at 100 QPM, the recording at 120; the error settles."""
-    rate_sr = 8000
-    steer = Steer(bar_map(), SteerConfig(latency=0.0))
-    s = PhaseVocoder(np.zeros(10 * rate_sr, dtype=np.float32), rate_sr)
-    s.seek(1.2 * rate_sr, crossfade=False)  # starts 0.2 s off
-    block = 256
-    for b in range(4 * rate_sr // block):
-        position = 100.0 / 60.0 * b * block / rate_sr
-        cmd = steer.update(position, 100.0, s.position / rate_sr)
-        if cmd.seek is not None:
-            s.seek(cmd.seek * rate_sr)
-        s.process(block, cmd.rate)
-    assert abs(cmd.error) < 0.05
+def test_steer_drives_a_stretcher_along_the_score():
+    """Score tempo 100 QPM against a recording at 120 and 240: the stretcher keeps up."""
+    sr = 8000
+    steer = Steer(bar_map())
+    s = PhaseVocoder(np.zeros(10 * sr, dtype=np.float32), sr)
+    s.seek(float(steer.source_seconds(0.0)) * sr, crossfade=False)
+    block, qps = 80, 100 / 60
+    for b in range(int(14.0 / qps * sr) // block):
+        s.process(block, float(steer.rate(qps * b * block / sr, qps)))
+    q_end = qps * (b + 1) * block / sr
+    assert s.position / sr == pytest.approx(float(steer.source_seconds(q_end)), abs=0.03)
 
 
 # --------------------------------------------------------------------------- CLI

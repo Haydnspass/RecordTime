@@ -1,62 +1,37 @@
-"""Turn the follower's output into commands for the stretcher.
+"""Map a score position and tempo to a place and rate in the accompaniment recording.
 
-The follower reports where the soloist is (score position in quarters) and how fast
-they play (QPM). Through the :class:`~recordtime.accompany.align.BarMap` that becomes
-a target time in the accompaniment recording and a playback rate: the soloist's tempo
-over the recording's tempo at that spot. Small position errors are closed by nudging
-the rate for a while; only large ones (a restart or a jump) seek.
+A thin adapter between the score-domain accompaniment controller (which decides where
+the accompaniment should be, in quarters, and how fast, in quarters per second) and
+the :class:`~recordtime.accompany.stretch.Stretcher` (which plays the recording). It
+holds no state: through the :class:`~recordtime.accompany.align.BarMap` it turns
+position ``q`` into recording seconds and tempo ``qps`` into a stretch rate
+``qps / recording_qps(q)``. All methods take scalars or arrays.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import numpy as np
 
 if TYPE_CHECKING:
+    from numpy.typing import ArrayLike, NDArray
+
     from recordtime.accompany.align import BarMap
 
 
-@dataclass(frozen=True)
-class SteerConfig:
-    """How hard to chase the soloist."""
-
-    seek_threshold: float = 1.0
-    """Seek when the recording is off by more than this (seconds of recording)."""
-    horizon: float = 2.0
-    """Close smaller errors over about this many seconds."""
-    max_correction: float = 0.25
-    """The rate may differ from the soloist's tempo by at most this fraction."""
-    latency: float = 0.0
-    """Seconds until a command is heard (e.g. ``stretcher.latency / sample_rate``);
-    seeks aim this much ahead."""
-
-
-@dataclass(frozen=True)
-class Command:
-    """What the stretcher should do now."""
-
-    rate: float
-    """Playback rate (recording seconds per second)."""
-    seek: float | None
-    """Recording time to jump to, in seconds, or ``None`` to keep playing."""
-    target: float
-    """Recording time matching the soloist now, in seconds."""
-    error: float
-    """``target`` minus what is heard, in seconds."""
-
-
 class Steer:
-    """Map follower output (quarters, QPM) to recording time and playback rate.
+    """Score position and tempo to recording time and stretch rate, via a bar map.
+
+    Within a bar the recording is taken to run at a steady tempo. Bars the recording
+    skips (cuts) last no time: positions in them map to the jump, and their tempo is
+    infinite, so the rate there is 0 (the stretcher holds at its minimum rate).
 
     Args:
         bar_map: Bar map of the recording.
-        config: Chasing settings.
     """
 
-    def __init__(self, bar_map: BarMap, config: SteerConfig | None = None) -> None:
-        self.config = config or SteerConfig()
+    def __init__(self, bar_map: BarMap) -> None:
         self._pos = np.array([b.position for b in bar_map.bars], dtype=np.float64)
         self._start = np.array([b.start for b in bar_map.bars], dtype=np.float64)
         last = bar_map.bars[-1].qpm
@@ -65,32 +40,22 @@ class Steer:
         self._spq = np.r_[spq, tail]
         """Recording seconds per quarter in each bar."""
 
-    def seconds_at(self, position: float) -> float:
-        """Recording time of a score position (quarters)."""
-        i = self._bar(position)
-        return float(self._start[i] + (position - self._pos[i]) * self._spq[i])
+    def source_seconds(self, position: ArrayLike) -> NDArray[np.float64]:
+        """Recording time of score positions (quarters)."""
+        q = np.asarray(position, dtype=np.float64)
+        i = self._bar(q)
+        return self._start[i] + (q - self._pos[i]) * self._spq[i]
 
-    def seconds_per_quarter(self, position: float) -> float:
-        """Recording tempo at a score position, as seconds per quarter."""
-        return float(self._spq[self._bar(position)])
+    def recording_qps(self, position: ArrayLike) -> NDArray[np.float64]:
+        """Tempo of the recording at score positions, in quarters per second."""
+        spq = self._spq[self._bar(np.asarray(position, dtype=np.float64))]
+        with np.errstate(divide="ignore"):
+            return 1.0 / spq
 
-    def update(self, position: float, qpm: float, heard: float) -> Command:
-        """Command for the stretcher.
+    def rate(self, position: ArrayLike, qps: ArrayLike) -> NDArray[np.float64]:
+        """Stretch rate that plays the recording at ``qps`` around ``position``."""
+        spq = self._spq[self._bar(np.asarray(position, dtype=np.float64))]
+        return np.asarray(qps, dtype=np.float64) * spq
 
-        Args:
-            position: Soloist's score position, in quarters.
-            qpm: Soloist's tempo.
-            heard: Recording time being heard now (``stretcher.position / sample_rate``).
-        """
-        cfg = self.config
-        base = qpm / 60.0 * self.seconds_per_quarter(position)
-        target = self.seconds_at(position)
-        error = target - heard
-        if abs(error) > cfg.seek_threshold:
-            return Command(base, target + base * cfg.latency, target, error)
-        lo, hi = base * (1 - cfg.max_correction), base * (1 + cfg.max_correction)
-        rate = float(np.clip(base + error / cfg.horizon, lo, hi))
-        return Command(rate, None, target, error)
-
-    def _bar(self, position: float) -> int:
-        return int(np.clip(np.searchsorted(self._pos, position, side="right") - 1, 0, None))
+    def _bar(self, q: NDArray[np.float64]) -> NDArray[np.intp]:
+        return np.clip(np.searchsorted(self._pos, q, side="right") - 1, 0, None)

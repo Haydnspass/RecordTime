@@ -9,7 +9,7 @@ from recordtime.accompany.align import (
     align_recording,
     load_parts,
 )
-from recordtime.accompany.steer import Command, Steer, SteerConfig
+from recordtime.accompany.steer import Steer
 from recordtime.accompany.stretch import (
     Method,
     PhaseVocoder,
@@ -23,12 +23,10 @@ __all__ = [
     "BarGrid",
     "BarMap",
     "BarTiming",
-    "Command",
     "Cut",
     "Method",
     "PhaseVocoder",
     "Steer",
-    "SteerConfig",
     "Stretcher",
     "Wsola",
     "align_recording",
