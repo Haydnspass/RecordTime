@@ -81,6 +81,13 @@ Data and evaluation foundations:
   sound the same as others given the last few chords, where a restart is ambiguous
   (`recordtime info` warns about them), and ranks candidate restart points by how players
   practise: going back a short way, recently practised spots and phrase beginnings first.
+- **Accompaniment bar maps** (`recordtime.accompany`): aligns a recording of the
+  accompaniment (e.g. a minus-one track) to the matching part of the score, offline, and
+  writes where every bar starts in the recording, its tempo there and how sure the match
+  is. Silence before the first sound is skipped; where the accompaniment rests (the
+  soloist plays alone) the bars are spread over the silence up to the re-entry; bars the
+  recording leaves out (optional cuts) are found as jumps and reported. Recordings stay
+  local; only the bar map is meant to be kept.
 
 ## Development
 
@@ -134,6 +141,10 @@ uv run recordtime benchmark build bench-val/ --asap-root data/asap \
     --n-performance 1 --n-practice 1 --maestro-root data/maestro \
     -s my-piece=scores/mine.mxl --soundfont piano.sf2
 uv run recordtime benchmark run bench/ -f mm-audio-arzt --kind practice
+
+# map a minus-one track to the orchestra part (here the second piano of a reduction)
+uv run recordtime accompany parts score.mxl
+uv run recordtime accompany align score.mxl minus-one.mp3 data/align/piece.json --part P2
 ```
 
 Scores are given as `[name=]path[@qpm]`. A simulated piece named like an ASAP folder

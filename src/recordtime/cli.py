@@ -19,6 +19,10 @@ transcribe_app = typer.Typer(
     no_args_is_help=True, help="Train and evaluate the real-time transcriber."
 )
 app.add_typer(transcribe_app, name="transcribe")
+accompany_app = typer.Typer(
+    no_args_is_help=True, help="Prepare accompaniment recordings (minus-one tracks)."
+)
+app.add_typer(accompany_app, name="accompany")
 
 
 class Mode(StrEnum):
@@ -505,3 +509,61 @@ def transcribe_train(
         log=typer.echo,
     )
     typer.echo(f"best checkpoint: {best}")
+
+
+@accompany_app.command("parts")
+def accompany_parts(
+    score: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="Score file.")],
+) -> None:
+    """List the parts of a score, to pick the accompaniment for ``align``."""
+    from recordtime._compat import import_partitura  # noqa: PLC0415  (slow import)
+
+    pt = import_partitura()
+    for part in pt.load_score(str(score)).parts:
+        n_bars = sum(1 for _ in part.iter_all(pt.score.Measure))
+        typer.echo(f"{part.id}\t{part.part_name}\t{len(part.notes)} notes\t{n_bars} bars")
+
+
+@accompany_app.command("align")
+def accompany_align(
+    score: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="Score file.")],
+    audio: Annotated[
+        Path, typer.Argument(exists=True, dir_okay=False, help="Accompaniment recording.")
+    ],
+    out: Annotated[Path, typer.Argument(dir_okay=False, help="Bar map to write (JSON).")],
+    part: Annotated[
+        list[str] | None,
+        typer.Option(help="Score part the recording plays (id or name); repeat for several."),
+    ] = None,
+    silence_db: Annotated[
+        float, typer.Option(max=0, help="Quieter than this (dB re loudest) is silence.")
+    ] = -45.0,
+) -> None:
+    """Map every bar of the score to a time in an accompaniment recording."""
+    from recordtime.accompany import AlignConfig, align_recording, load_parts  # noqa: PLC0415
+    from recordtime.audio.render import load_audio  # noqa: PLC0415
+
+    notes, bars = load_parts(score, part)
+    samples, sample_rate = load_audio(audio)
+    bar_map = align_recording(
+        notes,
+        bars,
+        samples,
+        sample_rate,
+        config=AlignConfig(silence_db=silence_db),
+        name=audio.name,
+        parts=part or (),
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    bar_map.to_json(out)
+    first, last = bar_map.bars[0], bar_map.bars[-1]
+    typer.echo(
+        f"{len(bar_map.bars)} bars: bar {first.bar} at {first.start:.1f} s "
+        f"(lead-in {bar_map.lead_in:.1f} s), bar {last.bar} at {last.start:.1f} s, "
+        f"recording {bar_map.duration:.1f} s"
+    )
+    for cut in bar_map.cuts:
+        typer.echo(f"possible cut: bars {cut.first_bar}-{cut.last_bar} skipped at {cut.at:.1f} s")
+    if low := bar_map.low_confidence():
+        typer.echo(f"worth a listen ({len(low)} bars): {', '.join(low[:40])}")
+    typer.echo(f"wrote {out}")
