@@ -19,6 +19,7 @@ from recordtime.transcribe.evaluate import OnsetScores, detect_onsets, score_ons
 from recordtime.transcribe.features import FeatureConfig, log_mel
 from recordtime.transcribe.features_torch import log_mel_torch
 from recordtime.transcribe.model import ModelConfig, Transcriber, loss
+from recordtime.transcribe.resources import ResourceMeter, describe
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -167,6 +168,30 @@ def _record(out: Path, record: dict[str, object], tracker: Tracker | None) -> No
         tracker.log(numbers, int(numbers["step"]))
 
 
+def _progress(
+    step: int,
+    *,
+    config: TrainConfig,
+    done: int,
+    seconds: float,
+    running: dict[str, float],
+    meter: ResourceMeter,
+    log: Callable[[str], None],
+    tracker: Tracker | None,
+) -> dict[str, float]:
+    """Log speed, time left, loss and machine use; returns the machine-use sample."""
+    usage = meter.sample()
+    rate = done / max(seconds, 1e-9)
+    log(
+        f"  step {step}/{config.steps}: {1 / rate:.2f} s/step, "
+        f"ETA {(config.steps - step) / rate / 3600:.1f} h, "
+        f"onset loss {running['onset'] / done:.4f} | {describe(usage)}"
+    )
+    if tracker is not None:
+        tracker.log({"train/onset_loss": running["onset"] / done, **usage}, step)
+    return usage
+
+
 def _schedule(
     opt: torch.optim.Optimizer, config: TrainConfig, step: int = 0
 ) -> torch.optim.lr_scheduler.OneCycleLR:
@@ -228,6 +253,7 @@ def train(
     )
     best, best_path, step, start = -1.0, out / "best.pt", 0, time.monotonic()
     history: list[dict[str, object]] = []
+    meter, last_usage = ResourceMeter(dev), {}
     last = out / "last.pt"
     if resume and last.is_file():
         step, best = _resume(last, model, opt, dev)
@@ -247,23 +273,28 @@ def train(
         model.train()
         running: dict[str, float] = {}
         epoch_start = time.monotonic()
+        meter.reset()
         for batch_x, batch_targets, batch_gain in loader:
+            meter.waited()
             targets = {h: v.to(dev, non_blocking=True) for h, v in batch_targets.items()}
             x = _batch_features(batch_x, batch_gain, dev, config)
             losses = _step(model, opt, sched, x, targets)
             step += 1
             for h, v in losses.items():
                 running[h] = running.get(h, 0.0) + float(v.detach())
+            meter.stepped()
             if step % progress_every == 0:
                 done_here = step - len(history) * config.eval_every
-                rate = done_here / max(time.monotonic() - epoch_start, 1e-9)
-                log(
-                    f"  step {step}/{config.steps}: {1 / rate:.2f} s/step, "
-                    f"ETA {(config.steps - step) / rate / 3600:.1f} h, "
-                    f"onset loss {running['onset'] / done_here:.4f}"
+                last_usage = _progress(
+                    step,
+                    config=config,
+                    done=done_here,
+                    seconds=time.monotonic() - epoch_start,
+                    running=running,
+                    meter=meter,
+                    log=log,
+                    tracker=tracker,
                 )
-                if tracker is not None:
-                    tracker.log({"train/onset_loss": running["onset"] / done_here}, step)
             if step >= config.steps:
                 break
         n = max(1, step - (len(history) * config.eval_every))
@@ -273,6 +304,7 @@ def train(
             "minutes": (time.monotonic() - start) / 60,
             **{f"loss_{h}": v / n for h, v in running.items()},
             "threshold": threshold,
+            **last_usage,
             **asdict(scores),
         }
         history.append(record)

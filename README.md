@@ -253,6 +253,14 @@ from `runs/<name>/last.pt`. Log-mel features are computed on the GPU
 loader workers only read audio. `--tracker wandb` or `--tracker mlflow` (or
 `RECORDTIME_TRACKER`) sends metrics to W&B or MLflow; install with `--extra track`.
 
+**Choosing an instance.** Every progress line reports how the machine is used, e.g.
+`data wait 35%, CPU load 98% of 8, GPU 52%, GPU mem 3.1/24 GB`; the same numbers
+(`sys/*`) go to `history.jsonl` and the tracker. A high data-wait share with busy CPUs
+means the job needs more cores (`cpus:` in `sky/train.yaml`); low GPU use with idle CPUs
+means a cheaper GPU or a bigger batch would do. W&B additionally charts the host's CPU,
+GPU and memory over time. To use it: `sky jobs launch sky/train.yaml --env
+RECORDTIME_TRACKER=wandb --secret WANDB_API_KEY ...` (with `WANDB_API_KEY` in your shell).
+
 ### Tear down
 
 ```bash

@@ -1,8 +1,9 @@
 """Optional experiment tracking for ``transcribe train``: MLflow or Weights & Biases.
 
-Neither library is a dependency: install the one you use (``uv pip install mlflow`` or
-``wandb``). Both read their server and credentials from the usual environment
-variables (``MLFLOW_TRACKING_URI``, ``WANDB_API_KEY``), never from the command line.
+Both come with the ``track`` extra. W&B charts the host's CPU, GPU and memory use
+on its own; for MLflow, system-metrics logging is switched on here. Both read their
+server and credentials from the usual environment variables (``MLFLOW_TRACKING_URI``,
+``WANDB_API_KEY``), never from the command line.
 """
 
 from __future__ import annotations
@@ -26,6 +27,8 @@ class Tracker(Protocol):
 class _MLflow:
     def __init__(self, run_name: str, params: dict[str, Any]) -> None:
         self.mlflow = importlib.import_module("mlflow")
+        # host CPU/GPU/memory charts in the MLflow UI (needs psutil; GPU via nvidia-ml-py)
+        self.mlflow.enable_system_metrics_logging()
         self.mlflow.set_experiment("recordtime-transcriber")
         self.mlflow.start_run(run_name=run_name)
         self.mlflow.log_params(params)

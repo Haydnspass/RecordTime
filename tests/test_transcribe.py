@@ -182,3 +182,16 @@ def test_make_tracker():
     assert make_tracker("none", "run", {}) is None
     with pytest.raises(ValueError, match="unknown tracker"):
         make_tracker("tensorboard", "run", {})
+
+
+def test_resource_meter_on_cpu():
+    from recordtime.transcribe.resources import ResourceMeter, describe
+
+    meter = ResourceMeter(torch.device("cpu"))
+    for _ in range(3):
+        meter.waited()
+        meter.stepped()
+    usage = meter.sample()
+    assert 0.0 <= usage["sys/data_wait_share"] <= 1.0
+    assert usage["sys/cpus"] >= 1
+    assert "data wait" in describe(usage)
