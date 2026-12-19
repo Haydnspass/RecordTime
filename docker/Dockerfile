@@ -5,7 +5,8 @@
 #   docker build -f docker/Dockerfile --build-arg VARIANT=cuda -t recordtime:cuda .
 #
 # The CUDA variant swaps the locked CPU torch wheel for the same version built for
-# CUDA; the wheel ships its CUDA runtime, so only the host's NVIDIA driver is needed.
+# CUDA (cu132); the wheel ships its CUDA runtime, so the host only needs an NVIDIA
+# driver new enough for CUDA 13.2.
 # No data, SoundFonts or credentials are baked in: they come from the bucket at runtime.
 
 ARG PYTHON=3.13
@@ -13,7 +14,7 @@ ARG PYTHON=3.13
 FROM ghcr.io/astral-sh/uv:python${PYTHON}-bookworm-slim AS base
 ARG VARIANT=cpu
 ARG TORCH_VERSION=2.16.0
-ARG CUDA_INDEX=https://download.pytorch.org/whl/cu128
+ARG CUDA_INDEX=https://download.pytorch.org/whl/cu132
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_LOCKED=1 \
