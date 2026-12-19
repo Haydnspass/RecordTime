@@ -14,7 +14,9 @@ from __future__ import annotations
 import json
 import re
 import shutil
-from dataclasses import asdict, dataclass, field
+import time
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import asdict, dataclass, field, replace
 from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -199,17 +201,56 @@ def _copy_recording(src: Path, dest: Path, sample_rate: int) -> float:
     return len(audio) / sample_rate
 
 
-def make_renderer_factory(
-    soundfonts: Sequence[Path] = (),
-) -> Callable[[int, np.random.Generator], Renderer]:
-    """Renderer per case: cycle through SoundFonts, or a random additive timbre."""
+@dataclass(frozen=True)
+class RendererFactory:
+    """Renderer per case: cycle through SoundFonts, or a random additive timbre.
 
-    def factory(i: int, rng: np.random.Generator) -> Renderer:
-        if soundfonts:
-            return FluidSynthPiano(soundfonts[i % len(soundfonts)])
+    A plain class rather than a closure so it can be sent to worker processes.
+    """
+
+    soundfonts: tuple[Path, ...] = ()
+
+    def __call__(self, i: int, rng: np.random.Generator) -> Renderer:
+        """The renderer for the ``i``-th case."""
+        if self.soundfonts:
+            return FluidSynthPiano(self.soundfonts[i % len(self.soundfonts)])
         return AdditivePiano(AdditivePianoConfig.sample(rng), seed=int(rng.integers(2**31)))
 
-    return factory
+
+def make_renderer_factory(soundfonts: Sequence[Path] = ()) -> RendererFactory:
+    """Renderer per case: cycle through SoundFonts, or a random additive timbre."""
+    return RendererFactory(tuple(soundfonts))
+
+
+@dataclass(frozen=True)
+class _AudioJob:
+    """Audio to make for one case: render its MIDI, or copy a recording."""
+
+    index: int
+    case_dir: Path
+    sample_rate: int
+    rng: np.random.Generator
+    renderer: Callable[[int, np.random.Generator], Renderer] | None = None
+    recording: Path | None = None
+
+
+def _make_audio(job: _AudioJob) -> tuple[float, str | None]:
+    """Write ``performance.flac`` for a case; returns its duration and renderer name."""
+    dest = job.case_dir / "performance.flac"
+    if job.recording is not None:
+        return _copy_recording(job.recording, dest, job.sample_rate), None
+    assert job.renderer is not None
+    midi = job.case_dir / "performance.mid"
+    rendered = render_notes(
+        read_midi_notes(midi),
+        job.renderer(job.index, job.rng),
+        sample_rate=job.sample_rate,
+        pedal=read_midi_pedal(midi),
+        augment=AugmentConfig(),
+        rng=job.rng,
+    )
+    rendered.save(dest)
+    return rendered.duration, str(rendered.info["renderer"])
 
 
 class _Builder:
@@ -229,6 +270,7 @@ class _Builder:
         self.log = log
         self.cases: list[Case] = []
         self.scores: dict[str, str] = {}
+        self.jobs: list[_AudioJob] = []
 
     def copy_score(self, piece: str, score: Path) -> str:
         if piece not in self.scores:
@@ -257,27 +299,21 @@ class _Builder:
         midi = case_dir / "performance.mid"
         write_midi(midi)
         _save_truth(case_dir / "truth.npz", traj, eval_times)
-        audio = None
         duration = float(traj.segments[-1].end_time)
-        if recording is not None:
-            audio_path = case_dir / "performance.flac"
-            duration = max(duration, _copy_recording(recording, audio_path, self.sample_rate))
-            audio = audio_path.relative_to(self.root).as_posix()
-        elif self.renderer is not None:
-            renderer = self.renderer(len(self.cases), rng)
-            rendered = render_notes(
-                read_midi_notes(midi),
-                renderer,
-                sample_rate=self.sample_rate,
-                pedal=read_midi_pedal(midi),
-                augment=AugmentConfig(),
-                rng=rng,
-            )
-            audio_path = rendered.save(case_dir / "performance.flac")
-            audio = audio_path.relative_to(self.root).as_posix()
-            meta = {**meta, "renderer": rendered.info["renderer"]}
-            duration = max(duration, rendered.duration)
         rel = f"{piece}/{case_id}"
+        audio = None
+        if recording is not None or self.renderer is not None:
+            audio = f"{rel}/performance.flac"
+            self.jobs.append(
+                _AudioJob(
+                    index=len(self.cases),
+                    case_dir=case_dir,
+                    sample_rate=self.sample_rate,
+                    rng=rng,
+                    renderer=None if recording is not None else self.renderer,
+                    recording=recording,
+                )
+            )
         self.cases.append(
             Case(
                 id=f"{piece}/{case_id}",
@@ -293,7 +329,35 @@ class _Builder:
                 meta=meta,
             )
         )
-        self.log(f"{piece}/{case_id}: {kind}, {duration:.0f} s")
+        self.log(f"{piece}/{case_id}: {kind}, {duration:.0f} s planned")
+
+    def make_audio(self, jobs: int) -> None:
+        """Render or copy the audio of every case, in ``jobs`` worker processes."""
+        if not self.jobs:
+            return
+        self.log(f"making audio for {len(self.jobs)} cases with {jobs} worker(s)")
+        start = time.monotonic()
+        if jobs <= 1:
+            results = map(_make_audio, self.jobs)
+        else:
+            pool = ProcessPoolExecutor(jobs)
+            results = pool.map(_make_audio, self.jobs)
+        try:
+            for n, (job, (seconds, renderer)) in enumerate(zip(self.jobs, results, strict=True)):
+                case = self.cases[job.index]
+                meta = case.meta if renderer is None else {**case.meta, "renderer": renderer}
+                duration = max(case.duration_s, seconds)
+                self.cases[job.index] = replace(case, duration_s=duration, meta=meta)
+                elapsed = time.monotonic() - start
+                eta = elapsed / (n + 1) * (len(self.jobs) - n - 1)
+                self.log(
+                    f"[{n + 1}/{len(self.jobs)}] audio {case.id}: {seconds:.0f} s "
+                    f"(elapsed {elapsed / 60:.1f} min, ETA {eta / 60:.1f} min)"
+                )
+        finally:
+            if jobs > 1:
+                pool.shutdown(cancel_futures=True)
+        self.jobs.clear()
 
 
 _Annotated = tuple[AsapPerformance, "NDArray[np.float64]", "NDArray[np.float64]"]
@@ -305,7 +369,7 @@ def _usable_performances(
     """Performances of an ASAP piece with beats paired to the score; recorded first."""
     perfs = asap_performances(asap_root, folder)
     try:
-        load_score(perfs[0].score_file)
+        load_score(perfs[0].score_midi_file)
     except Exception as exc:  # a score partitura cannot read
         log(f"skipping {folder}: score does not load ({exc})")
         return []
@@ -336,6 +400,7 @@ def build_benchmark(
     renderer: Callable[[int, np.random.Generator], Renderer] | None = None,
     sample_rate: int = 22_050,
     seed: int = 0,
+    jobs: int = 1,
     log: Callable[[str], None] = lambda _: None,
 ) -> Benchmark:
     """Build a benchmark under ``root`` (must not contain one already).
@@ -361,6 +426,7 @@ def build_benchmark(
             ``None`` writes MIDI only.
         sample_rate: Audio sample rate.
         seed: Seed for everything random; the same arguments give the same benchmark.
+        jobs: Worker processes for making audio; the result does not depend on it.
         log: Progress callback.
     """
     if (root / MANIFEST).exists():
@@ -381,7 +447,9 @@ def build_benchmark(
         annotated = _usable_performances(asap_root, folder, max_real_per_piece, log)
         if not annotated:
             continue
-        score_file = annotated[0][0].score_file
+        # ASAP's score MIDI, not its MusicXML: it is what the beat annotations refer to,
+        # with repeats written out and the same quarter positions (pickups included)
+        score_file = annotated[0][0].score_midi_file
         builder.copy_score(piece, score_file)
         if simulate_asap and piece not in {spec.name for spec in simulate}:
             simulate.append(PieceSpec(piece, score_file))
@@ -419,8 +487,12 @@ def build_benchmark(
                 )
 
     for spec in simulate:
-        score = load_score(spec.score)
-        builder.copy_score(spec.name, spec.score)
+        # a piece that is also an ASAP piece is simulated on the score followers get
+        source = (
+            builder.root / builder.scores[spec.name] if spec.name in builder.scores else spec.score
+        )
+        score = load_score(source)
+        builder.copy_score(spec.name, source)
         qpm = spec.qpm or real_qpm.get(spec.name, DEFAULT_QPM)
         configs = [(CaseKind.performance, SimulationConfig.performance(qpm))] * n_performance
         configs += [(CaseKind.practice, SimulationConfig.practice(qpm))] * n_practice
@@ -440,6 +512,7 @@ def build_benchmark(
             )
             counts[kind] += 1
 
+    builder.make_audio(jobs)
     bench = Benchmark(
         root,
         tuple(builder.cases),

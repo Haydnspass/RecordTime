@@ -67,6 +67,16 @@ Data and evaluation foundations:
   five pieces (Rachmaninoff, Ravel, Debussy, Scriabin, ...) are test-only, to check that
   results carry over to unfamiliar styles. The user's own pieces form a separate `own`
   group, used for testing only. Develop and tune on `val`; report `test` and `own`.
+- **Real-time transcriber** (`recordtime.transcribe`, extra `transcribe`): audio in,
+  per-key note onsets every 10 ms out, as the follower's audio frontend.
+  - causal log-mel features (each window ends at its frame time) and a small
+    convolutional-recurrent network (~2M parameters) that never looks back further than
+    its state or ahead further than a fixed `--lookahead` (default 30 ms): it is trained
+    to label each frame that many frames late; streaming one block at a time gives the
+    same output as offline;
+  - trained on benchmarks built from **train** pieces only (rendered real and simulated
+    performances; recordings to come), validated on real recordings of val pieces;
+  - scored by note-onset precision, recall and F1 within 50 ms, and the mean lag.
 - **Repeated passages** (`recordtime.repeats`): finds long repeats and positions that
   sound the same as others given the last few chords, where a restart is ambiguous
   (`recordtime info` warns about them), and ranks candidate restart points by how players
@@ -106,7 +116,14 @@ uv run recordtime benchmark build bench/ \
     -s ballade=path/to/ballade.musicxml -s nocturne=path/to/op48-1.mxl@50 \
     --asap-root path/to/asap --asap-piece Chopin/Ballades/1 --maestro-root path/to/maestro \
     --soundfont piano.sf2
-uv run recordtime benchmark run bench/ -j 8 --score-soundfont other-piano.sf2
+uv run recordtime benchmark run bench/ --score-soundfont other-piano.sf2
+
+# train the transcriber: a corpus from the train pieces, validated on val recordings
+uv run recordtime benchmark build bench-train/ --asap-root data/asap \
+    --split-file splits/asap.json --split train --max-real-per-piece 3 --simulate-asap \
+    --n-performance 1 --n-practice 1 --sr 16000 --soundfont piano.sf2
+uv run recordtime transcribe train runs/t0 --train bench-train/ --val bench-val/ \
+    --val-kind recorded
 
 # a broad benchmark: every validation piece of ASAP, simulated and real, plus your pieces
 git clone --depth 1 https://github.com/fosfrancesco/asap-dataset data/asap

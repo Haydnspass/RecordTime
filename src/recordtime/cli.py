@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
@@ -9,8 +10,15 @@ from typing import Annotated
 import typer
 
 app = typer.Typer(no_args_is_help=True, help="Score following for piano.")
+DEFAULT_JOBS = max(1, (os.cpu_count() or 2) - 1)
+"""Worker processes by default: all cores but one."""
+
 bench_app = typer.Typer(no_args_is_help=True, help="Build and run the follower benchmark.")
 app.add_typer(bench_app, name="benchmark")
+transcribe_app = typer.Typer(
+    no_args_is_help=True, help="Train and evaluate the real-time transcriber."
+)
+app.add_typer(transcribe_app, name="transcribe")
 
 
 class Mode(StrEnum):
@@ -230,6 +238,9 @@ def benchmark_build(
     ] = None,
     sample_rate: Annotated[int, typer.Option("--sr", min=8000)] = 22_050,
     seed: Annotated[int, typer.Option(help="Random seed.")] = 0,
+    jobs: Annotated[
+        int, typer.Option("--jobs", "-j", min=1, help="Worker processes for audio.")
+    ] = DEFAULT_JOBS,
 ) -> None:
     """Build a fixed benchmark set of simulated and real performances."""
     from recordtime.benchmark import (  # noqa: PLC0415
@@ -268,6 +279,7 @@ def benchmark_build(
         renderer=make_renderer_factory(soundfonts or []) if audio else None,
         sample_rate=sample_rate,
         seed=seed,
+        jobs=jobs,
         log=typer.echo,
     )
     typer.echo(f"{len(bench.cases)} cases -> {out}")
@@ -286,6 +298,7 @@ def benchmark_fetch_maestro(
     max_per_piece: Annotated[
         int | None, typer.Option(min=1, help="At most this many recordings per piece.")
     ] = None,
+    parallel: Annotated[int, typer.Option(min=1, help="Files to fetch at once.")] = 4,
 ) -> None:
     """Download the MAESTRO recordings of ASAP performances in the given splits."""
     import csv  # noqa: PLC0415
@@ -302,7 +315,7 @@ def benchmark_fetch_maestro(
                 per_piece.setdefault(row["folder"], []).append(audio.removeprefix("{maestro}/"))
     files = sorted({a for v in per_piece.values() for a in v[:max_per_piece]})
     typer.echo(f"{len(files)} recordings of {len(per_piece)} pieces")
-    fetch_maestro_files(out, files, log=typer.echo)
+    fetch_maestro_files(out, files, parallel=parallel, log=typer.echo)
 
 
 @bench_app.command("run")
@@ -323,7 +336,7 @@ def benchmark_run(
         ),
     ] = None,
     out: Annotated[Path | None, typer.Option(file_okay=False, help="Results directory.")] = None,
-    jobs: Annotated[int, typer.Option("--jobs", "-j", min=1, help="Parallel runs.")] = 1,
+    jobs: Annotated[int, typer.Option("--jobs", "-j", min=1, help="Parallel runs.")] = DEFAULT_JOBS,
     score_soundfont: Annotated[
         Path | None,
         typer.Option(
@@ -375,3 +388,120 @@ def benchmark_run(
 
 if __name__ == "__main__":
     app()
+
+
+@transcribe_app.command("fetch-maestro")
+def transcribe_fetch_maestro(
+    out: Annotated[Path, typer.Argument(file_okay=False, help="Local MAESTRO folder.")],
+    asap_root: Annotated[Path, typer.Option(exists=True, file_okay=False)],
+    split_file: Annotated[Path, typer.Option(exists=True, dir_okay=False)],
+    file_list: Annotated[
+        Path, typer.Option(dir_okay=False, help="Where to write the list of recordings.")
+    ],
+    hours: Annotated[float, typer.Option(min=0.1, help="Hours of audio to fetch.")] = 40.0,
+    parallel: Annotated[int, typer.Option(min=1, help="Files to fetch at once.")] = 4,
+    seed: int = 0,
+) -> None:
+    """Download MAESTRO train recordings safe for training (no held-out pieces)."""
+    import json  # noqa: PLC0415
+
+    from recordtime.benchmark.maestro import fetch_maestro_files  # noqa: PLC0415
+    from recordtime.benchmark.splits import maestro_training_files, read_split  # noqa: PLC0415
+
+    csv_path = out / "maestro-v3.0.0.csv"
+    if not csv_path.is_file():
+        fetch_maestro_files(out, ["maestro-v3.0.0.csv"])
+    rows = maestro_training_files(
+        csv_path, asap_root, read_split(split_file), hours=hours, seed=seed
+    )
+    recordings = [
+        {
+            "audio": r["audio_filename"],
+            "midi": r["midi_filename"],
+            "composer": r["canonical_composer"],
+            "title": r["canonical_title"],
+            "duration_s": float(r["duration"]),
+        }
+        for r in rows
+    ]
+    file_list.parent.mkdir(parents=True, exist_ok=True)
+    file_list.write_text(
+        json.dumps({"hours": hours, "seed": seed, "recordings": recordings}, indent=1) + "\n"
+    )
+    total_h = sum(float(r["duration"]) for r in rows) / 3600
+    typer.echo(f"{len(recordings)} recordings, {total_h:.1f} h -> {file_list}")
+    files = [r["midi_filename"] for r in rows] + [r["audio_filename"] for r in rows]
+    fetch_maestro_files(out, files, parallel=parallel, log=typer.echo)
+
+
+@transcribe_app.command("train")
+def transcribe_train(
+    out: Annotated[Path, typer.Argument(file_okay=False, help="Run directory.")],
+    train_benchmarks: Annotated[
+        list[Path],
+        typer.Option(
+            "--train", exists=True, file_okay=False, help="Benchmark built from train pieces."
+        ),
+    ],
+    val_benchmarks: Annotated[
+        list[Path],
+        typer.Option("--val", exists=True, file_okay=False, help="Benchmark of val pieces."),
+    ],
+    maestro_root: Annotated[
+        Path | None, typer.Option(exists=True, file_okay=False, help="Local MAESTRO folder.")
+    ] = None,
+    maestro_list: Annotated[
+        Path | None,
+        typer.Option(exists=True, dir_okay=False, help="Recordings from fetch-maestro."),
+    ] = None,
+    val_kind: Annotated[
+        list[str] | None,
+        typer.Option(help="Validate only on these case kinds, e.g. recorded."),
+    ] = None,
+    steps: Annotated[int, typer.Option(min=1)] = 20_000,
+    batch_size: Annotated[int, typer.Option(min=1)] = 16,
+    eval_every: Annotated[int, typer.Option(min=1)] = 1000,
+    lookahead: Annotated[int, typer.Option(min=0, help="Frames of future audio (10 ms).")] = 3,
+    workers: Annotated[int, typer.Option(min=0, help="Data loading processes.")] = 4,
+    device: Annotated[str, typer.Option(help="auto, mps, cuda or cpu.")] = "auto",
+    resume: Annotated[bool, typer.Option(help="Continue from OUT/last.pt if present.")] = False,
+    audio_cache: Annotated[
+        Path, typer.Option(file_okay=False, help="Where to keep 16 kHz copies of the audio.")
+    ] = Path("data/cache/audio-16k"),
+    seed: int = 0,
+) -> None:
+    """Train the transcriber on rendered and recorded benchmark audio."""
+    from recordtime.transcribe.data import (  # noqa: PLC0415
+        benchmark_pairs,
+        cache_audio,
+        maestro_pairs,
+    )
+    from recordtime.transcribe.model import ModelConfig  # noqa: PLC0415
+    from recordtime.transcribe.train import TrainConfig, train  # noqa: PLC0415
+
+    config = TrainConfig(
+        steps=steps,
+        batch_size=batch_size,
+        eval_every=eval_every,
+        workers=workers,
+        seed=seed,
+        model=ModelConfig(lookahead=lookahead),
+    )
+    train_pairs = benchmark_pairs(train_benchmarks)
+    if maestro_list is not None:
+        if maestro_root is None:
+            raise typer.BadParameter("--maestro-list needs --maestro-root")
+        train_pairs += maestro_pairs(maestro_root, maestro_list)
+    val_pairs = benchmark_pairs(val_benchmarks, kinds=val_kind)
+    train_pairs = cache_audio(train_pairs, audio_cache, jobs=DEFAULT_JOBS, log=typer.echo)
+    val_pairs = cache_audio(val_pairs, audio_cache, jobs=DEFAULT_JOBS, log=typer.echo)
+    best = train(
+        train_pairs,
+        val_pairs,
+        out,
+        config,
+        device=device,
+        resume=resume,
+        log=typer.echo,
+    )
+    typer.echo(f"best checkpoint: {best}")

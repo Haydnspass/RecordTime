@@ -60,6 +60,10 @@ def fake_asap(tmp_path: Path, toy_score: Score) -> Path:
     piece = root / "Composer" / "Piece"
     piece.mkdir(parents=True)
     write_score_midi(toy_score.onset, toy_score.duration, toy_score.pitch, piece / "score.mid")
+    # the "MusicXML" differs (as with a pickup): followers must not get it
+    write_score_midi(
+        toy_score.onset + 0.5, toy_score.duration, toy_score.pitch, piece / "xml_score.mid"
+    )
     # score MIDI is written at 120 qpm: quarter q is at q / 2 seconds
     beats_q = np.arange(0, toy_score.end, 1.0)
     (piece / "midi_score_annotations.txt").write_text(
@@ -78,7 +82,7 @@ def fake_asap(tmp_path: Path, toy_score: Score) -> Path:
         rows.append(
             {
                 "folder": "Composer/Piece",
-                "xml_score": "Composer/Piece/score.mid",
+                "xml_score": "Composer/Piece/xml_score.mid",
                 "midi_score": "Composer/Piece/score.mid",
                 "midi_performance": f"Composer/Piece/{name}.mid",
                 "performance_annotations": f"Composer/Piece/{name}_annotations.txt",
@@ -398,10 +402,16 @@ def test_fetch_maestro_files_reads_only_wanted_members(tmp_path: Path, monkeypat
 
     monkeypatch.setattr(maestro, "_HttpFile", LocalFile)
     out = tmp_path / "out"
-    paths = maestro.fetch_maestro_files(out, ["2018/b.wav"])
+    lines: list[str] = []
+    paths = maestro.fetch_maestro_files(out, ["2018/b.wav"], log=lines.append)
+    both = maestro.fetch_maestro_files(out, ["2017/a.wav", "2018/b.wav"], parallel=2)
+    assert both[0].read_bytes() == b"a" * 1000
+    assert lines[0] == "1 files to fetch, 0.0 GB"
+    assert lines[-1].startswith("[1/1] 2018/b.wav | 0.00/0.00 GB")
+    assert "ETA" in lines[-1]
+    assert maestro._fmt_duration(3725) == "1h02m"
     assert paths == [out / "2018" / "b.wav"]
     assert paths[0].read_bytes() == b"b" * 500
-    assert not (out / "2017").exists()
     with pytest.raises(KeyError):
         maestro.fetch_maestro_files(out, ["missing.wav"])
 
@@ -421,3 +431,84 @@ def test_a_piece_given_as_score_and_asap_is_simulated_once(
     kinds = [c.kind for c in bench.cases]
     assert kinds.count(CaseKind.performance) == 1
     assert len({c.id for c in bench.cases}) == len(bench.cases)
+
+
+def test_parallel_build_gives_the_same_benchmark(tmp_path: Path, toy_score_midi):
+    import soundfile as sf
+
+    def build(name: str, jobs: int) -> Benchmark:
+        return build_benchmark(
+            tmp_path / name,
+            [PieceSpec.parse(f"toy={toy_score_midi}@90")],
+            n_performance=2,
+            n_practice=1,
+            renderer=make_renderer_factory(),
+            sample_rate=8000,
+            jobs=jobs,
+        )
+
+    serial, parallel = build("serial", 1), build("parallel", 2)
+    assert serial.cases == parallel.cases
+    for a, b in zip(serial.cases, parallel.cases, strict=True):
+        assert a.audio is not None
+        assert b.audio is not None
+        np.testing.assert_array_equal(
+            sf.read(serial.root / a.audio)[0], sf.read(parallel.root / b.audio)[0]
+        )
+
+
+def test_maestro_training_files_leave_out_held_out_pieces(tmp_path: Path):
+    from recordtime.benchmark.splits import maestro_training_files, title_key
+
+    assert title_key("Frédéric Chopin", "Nocturne in C Minor, Op. 48 No. 1") == title_key(
+        "Frederic Chopin", "Nocturne Op. 48 No. 1 in C Minor"
+    )
+    maestro_csv = tmp_path / "maestro.csv"
+    rows = [
+        ("Frédéric Chopin", "Ballade No. 1 in G Minor, Op. 23", "train", "a.wav"),  # own
+        ("Frédéric Chopin", "Etude Op. 10 No. 1", "train", "b.wav"),  # ASAP val piece
+        ("Frédéric Chopin", "Etude Op. 10, No. 1 in C Major", "train", "c.wav"),  # same
+        ("Franz Liszt", "Mephisto Waltz", "train", "d.wav"),  # fine
+        ("Franz Liszt", "La Campanella", "validation", "e.wav"),  # not MAESTRO train
+    ]
+    with maestro_csv.open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(
+            [
+                "canonical_composer",
+                "canonical_title",
+                "split",
+                "midi_filename",
+                "audio_filename",
+                "duration",
+            ]
+        )
+        for composer, title, split, audio in rows:
+            w.writerow([composer, title, split, audio.replace(".wav", ".midi"), audio, 3600])
+    asap = tmp_path / "asap"
+    asap.mkdir()
+    with (asap / "metadata.csv").open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["folder", "maestro_audio_performance"])
+        w.writerow(["Chopin/Etudes_op_10/1", "{maestro}/b.wav"])
+    split = {"Chopin/Etudes_op_10/1": "val"}
+    safe = maestro_training_files(maestro_csv, asap, split)
+    assert [r["audio_filename"] for r in safe] == ["d.wav"]
+    assert maestro_training_files(maestro_csv, asap, split, hours=0.5) == safe
+
+
+def test_asap_cases_use_the_score_midi(tmp_path: Path, fake_asap: Path, toy_score_midi):
+    """The annotations refer to ASAP's score MIDI (repeats written out, pickups kept)."""
+    bench = build_benchmark(
+        tmp_path / "b",
+        [PieceSpec("composer-piece", toy_score_midi)],
+        asap_root=fake_asap,
+        asap_pieces=["Composer/Piece"],
+        n_performance=1,
+        n_practice=0,
+    )
+    scores = {c.score for c in bench.cases}
+    assert scores == {"composer-piece/score.mid"}
+    assert (bench.root / "composer-piece" / "score.mid").read_bytes() == (
+        fake_asap / "Composer" / "Piece" / "score.mid"
+    ).read_bytes()
