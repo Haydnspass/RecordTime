@@ -19,7 +19,7 @@ variable "server_type" {
 variable "k3s_version" {
   description = "k3s release channel or version."
   type        = string
-  default     = "v1.33.5+k3s1"
+  default     = "v1.37.4+k3s1"
 }
 
 variable "ssh_public_key" {

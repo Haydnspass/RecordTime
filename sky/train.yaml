@@ -14,6 +14,7 @@ envs:
   STEPS: "20000"
   LOOKAHEAD: "3"
   EXTRA_ARGS: ""        # more `transcribe train` options, e.g. "--batch-size 32"
+  MIN_DRIVER: "580"     # oldest NVIDIA driver for CUDA 13.2 (the image's torch)
   RECORDTIME_TRACKER: none   # mlflow or wandb (credentials as secrets below)
 
 secrets:
@@ -32,7 +33,7 @@ resources:
   image_id: docker:ghcr.io/haydnspass/recordtime:${SHA}-cuda
   job_recovery:
     strategy: FAILOVER
-    max_restarts_on_errors: 2
+    max_restarts_on_errors: 3
 
 # Bucket layout (see README):
 #   maestro/        MAESTRO v3 subset from `transcribe fetch-maestro`
@@ -55,7 +56,16 @@ file_mounts:
 
 run: |
   set -eu
+  # The image's torch is built for CUDA 13.2, which needs NVIDIA driver >= 580.
+  # SkyPilot cannot filter RunPod/vast.ai hosts by driver, so check here and fail fast:
+  # the job then counts as failed on this host and is relaunched (max_restarts_on_errors).
   nvidia-smi
+  driver=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader | head -1)
+  if [ "${driver%%.*}" -lt "${MIN_DRIVER}" ]; then
+    echo "NVIDIA driver $driver is older than ${MIN_DRIVER}: this host cannot run CUDA 13.2" >&2
+    exit 3
+  fi
+  python -c "import torch; assert torch.cuda.is_available(), 'CUDA not usable'; print(torch.cuda.get_device_name())"
   # Copy the audio to local disk once: random clip reads from a FUSE mount are slow.
   mkdir -p /local
   cp -r /data/cache /local/cache

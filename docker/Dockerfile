@@ -9,9 +9,9 @@
 # driver new enough for CUDA 13.2.
 # No data, SoundFonts or credentials are baked in: they come from the bucket at runtime.
 
-ARG PYTHON=3.13
+ARG PYTHON=3.14
 
-FROM ghcr.io/astral-sh/uv:python${PYTHON}-bookworm-slim AS base
+FROM ghcr.io/astral-sh/uv:python${PYTHON}-trixie-slim AS base
 ARG VARIANT=cpu
 ARG TORCH_VERSION=2.16.0
 ARG CUDA_INDEX=https://download.pytorch.org/whl/cu132
