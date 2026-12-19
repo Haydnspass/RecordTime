@@ -33,6 +33,8 @@ baselines = ["pymatchmaker>=0.5; python_version < '3.14'"]
 render = ["pyfluidsynth>=1.3"]
 # Training and running the real-time transcriber.
 transcribe = ["torch>=2.9"]
+# Optional experiment tracking for `transcribe train --tracker`, and GPU utilization.
+track = ["mlflow-skinny>=3.0", "nvidia-ml-py>=13.580", "psutil>=7.0", "wandb>=0.21"]
 
 [project.scripts]
 recordtime = "recordtime.cli:app"

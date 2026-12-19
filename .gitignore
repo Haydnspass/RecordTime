@@ -230,3 +230,11 @@ __marimo__/
 *.flac
 junit.xml
 coverage.xml
+
+# Terraform state and secrets (infra/terraform)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+kubeconfig

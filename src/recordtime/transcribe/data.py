@@ -123,10 +123,15 @@ def _duration_s(path: Path) -> float:
     return float(sf.info(path).duration)
 
 
-def load_clip(
+def load_clip_audio(
     pair: Pair, start_s: float, n_frames: int, config: FeatureConfig
-) -> tuple[NDArray[np.float32], dict[str, NDArray[np.float32]]]:
-    """Features ``(n_frames, n_mels)`` and targets of the clip starting at ``start_s``."""
+) -> NDArray[np.float32]:
+    """Audio for the clip at ``start_s``, at ``config.sample_rate``, with context.
+
+    Starts :data:`CONTEXT_S` before the clip and has exactly
+    ``(context_frames + n_frames) * hop`` samples, zero-padded past either end of the
+    file. Its features from frame ``round(CONTEXT_S * frame_rate)`` on are the clip's.
+    """
     info = sf.info(pair.audio)
     sr = int(info.samplerate)
     clip_s = n_frames / config.frame_rate
@@ -134,7 +139,7 @@ def load_clip(
     audio, _ = sf.read(
         pair.audio,
         start=max(first, 0),
-        stop=min(first + round((clip_s + CONTEXT_S) * sr), info.frames),
+        stop=max(min(first + round((clip_s + CONTEXT_S) * sr), info.frames), 0),
         dtype="float32",
         always_2d=True,
     )
@@ -144,25 +149,47 @@ def load_clip(
     if sr != config.sample_rate:
         g = np.gcd(sr, config.sample_rate)
         audio = resample_poly(audio, config.sample_rate // g, sr // g).astype(np.float32)
-    skip = round(CONTEXT_S * config.frame_rate)
-    feats = log_mel(audio, config)[skip : skip + n_frames]
-    if len(feats) < n_frames:  # past the end of the file: silence
-        silence = np.full((n_frames - len(feats), feats.shape[1]), np.log(1e-6), np.float32)
-        feats = np.concatenate([feats, silence])
+    n = (round(CONTEXT_S * config.frame_rate) + n_frames) * config.hop
+    out = np.zeros(n, np.float32)
+    out[: min(n, len(audio))] = audio[:n]
+    return out
+
+
+def clip_targets(
+    pair: Pair, start_s: float, n_frames: int, config: FeatureConfig
+) -> dict[str, NDArray[np.float32]]:
+    """Frame targets of the clip starting at ``start_s``."""
     notes, pedal = _midi(pair.midi)
     notes = notes.copy()
     notes[:, :2] -= start_s
     pedal = pedal.copy()
     pedal["time"] -= start_s
     t = note_targets(notes, n_frames, config.frame_rate, pedal=pedal)
-    return feats, {"onset": t.onset, "frame": t.frame, "offset": t.offset, "velocity": t.velocity}
+    return {"onset": t.onset, "frame": t.frame, "offset": t.offset, "velocity": t.velocity}
+
+
+def clip_features(audio: NDArray[np.float32], n_frames: int, config: FeatureConfig) -> NDArray:
+    """Features of a clip from :func:`load_clip_audio`, shape ``(n_frames, n_mels)``."""
+    skip = round(CONTEXT_S * config.frame_rate)
+    return log_mel(audio, config)[skip : skip + n_frames]
+
+
+def load_clip(
+    pair: Pair, start_s: float, n_frames: int, config: FeatureConfig
+) -> tuple[NDArray[np.float32], dict[str, NDArray[np.float32]]]:
+    """Features ``(n_frames, n_mels)`` and targets of the clip starting at ``start_s``."""
+    audio = load_clip_audio(pair, start_s, n_frames, config)
+    return clip_features(audio, n_frames, config), clip_targets(pair, start_s, n_frames, config)
 
 
 class ClipDataset(Dataset):
     """``n_items`` random clips, files picked in proportion to their duration.
 
     Clip ``i`` is the same every time for a given ``seed`` and epoch
-    (:meth:`set_epoch`), so runs are reproducible.
+    (:meth:`set_epoch`), so runs are reproducible. Items are ``(x, targets, gain)``:
+    ``x`` is the features, or with ``raw_audio`` the clip's audio from
+    :func:`load_clip_audio` for features on the training device; ``gain`` is the
+    augmentation gain as an offset to add to the log-mel features.
     """
 
     def __init__(
@@ -174,6 +201,7 @@ class ClipDataset(Dataset):
         config: FeatureConfig | None = None,
         seed: int = 0,
         gain_db: tuple[float, float] = (-12.0, 6.0),
+        raw_audio: bool = False,
     ) -> None:
         if not pairs:
             msg = "no training pairs"
@@ -182,6 +210,7 @@ class ClipDataset(Dataset):
         self.n_frames, self.n_items, self.seed = n_frames, n_items, seed
         self.config = config or FeatureConfig()
         self.gain_db = gain_db
+        self.raw_audio = raw_audio
         durations = np.array([_duration_s(p.audio) for p in self.pairs])
         self.weights = durations / durations.sum()
         self.epoch = 0
@@ -193,12 +222,15 @@ class ClipDataset(Dataset):
     def __len__(self) -> int:
         return self.n_items
 
-    def __getitem__(self, index: int) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
+    def __getitem__(self, index: int) -> tuple[torch.Tensor, dict[str, torch.Tensor], float]:
         rng = np.random.default_rng([self.seed, self.epoch, index])
         k = int(rng.choice(len(self.pairs), p=self.weights))
         clip_s = self.n_frames / self.config.frame_rate
         latest = max(_duration_s(self.pairs[k].audio) - clip_s, 0.0)
         start = round(float(rng.uniform(0, latest)), 2)  # on the 10 ms frame grid
-        feats, targets = load_clip(self.pairs[k], start, self.n_frames, self.config)
-        feats = feats + np.float32(rng.uniform(*self.gain_db) * np.log(10) / 10)  # gain
-        return torch.from_numpy(feats), {h: torch.from_numpy(v) for h, v in targets.items()}
+        gain = float(rng.uniform(*self.gain_db) * np.log(10) / 10)
+        pair = self.pairs[k]
+        audio = load_clip_audio(pair, start, self.n_frames, self.config)
+        x = audio if self.raw_audio else clip_features(audio, self.n_frames, self.config)
+        targets = clip_targets(pair, start, self.n_frames, self.config)
+        return torch.from_numpy(x), {h: torch.from_numpy(v) for h, v in targets.items()}, gain

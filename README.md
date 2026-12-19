@@ -193,6 +193,124 @@ Refresh the onset calibration with `uv run recordtime calibrate piano.sf2`.
 SoundFont rendering needs the FluidSynth library (`brew install fluid-synth`) and
 `uv sync --extra render`. Set `RECORDTIME_SOUNDFONT` to skip `--soundfont`.
 
+## Cloud training
+
+Training runs on a rented RTX 4090/5090 through [SkyPilot](https://skypilot.co); a small
+k3s server on Hetzner is the home base (SkyPilot API server and jobs controller, CPU
+jobs) and a Cloudflare R2 bucket holds data and checkpoints. Nothing with a GPU is left
+running: each job's machine is removed when it ends.
+
+| Piece | Cost |
+| --- | --- |
+| Hetzner cx32 (k3s node, 4 vCPU, 8 GB) | about €7/month while it exists |
+| R2 bucket (~50 GB: MAESTRO subset, corpora, cache, runs) | about $0.75/month, no egress fees |
+| RTX 4090 spot on RunPod/vast.ai | about $0.25–0.45/h, ~20–30 min per 20k-step run |
+| One training run | well under $1 |
+
+**Images.** `.github/workflows/images.yml` builds `docker/Dockerfile` in a CPU and a CUDA
+variant on every push to `main` and on tags, smoke-tests them (CLI, torch, CUDA build,
+FluidSynth, GPU frontend) and pushes `ghcr.io/haydnspass/recordtime:<sha>-{cpu,cuda}`
+plus `latest-{cpu,cuda}`. Pull requests build and test without pushing. Images contain
+no data, SoundFonts or credentials.
+
+**Bucket layout** (`r2://recordtime/`):
+
+```
+maestro/            MAESTRO subset + maestro-train-40h.json (transcribe fetch-maestro)
+corpora/<name>/     rendered benchmarks (benchmark build), e.g. train-rendered, val
+cache/audio-16k/    16 kHz mono copies of the audio
+soundfonts/         SoundFonts for rendering (never in git or the image)
+runs/<name>/        config.json, history.jsonl, last.pt, best.pt
+```
+
+### What the repo owner creates (once)
+
+| Account | Credential | Where it goes |
+| --- | --- | --- |
+| Hetzner Cloud project | API token (read & write) | `HCLOUD_TOKEN` env var for Terraform |
+| Cloudflare (R2 enabled) | API token, "Workers R2 Storage: Edit" | `CLOUDFLARE_API_TOKEN` env var for Terraform |
+| Cloudflare R2 | S3 access key id + secret for the bucket | `r2-credentials` secret on k3s; `~/.cloudflare/` locally |
+| RunPod | API key | `runpod-credentials` secret on k3s |
+| vast.ai | API key | `vast-credentials` secret on k3s |
+| W&B or MLflow (optional) | `WANDB_API_KEY` / `MLFLOW_TRACKING_*` | `--secret` on `sky jobs launch` |
+
+GHCR needs nothing: the workflow pushes with its own `GITHUB_TOKEN`. After the first
+push, make the `recordtime` package public in GitHub's package settings (or give RunPod
+and vast.ai a pull token) so the GPU hosts can pull it.
+
+### Create the home base
+
+```bash
+cd infra/terraform
+cp terraform.tfvars.example terraform.tfvars   # SSH key, your IP, Cloudflare account id
+export HCLOUD_TOKEN=... CLOUDFLARE_API_TOKEN=...
+terraform init && terraform apply              # k3s node + R2 bucket
+eval "$(terraform output -raw kubeconfig_command)" && export KUBECONFIG=$PWD/kubeconfig
+```
+
+Secrets (values from your shell, never files in the repo):
+
+```bash
+kubectl create namespace skypilot
+kubectl -n skypilot create secret generic runpod-credentials --from-literal=api_key="$RUNPOD_API_KEY"
+kubectl -n skypilot create secret generic vast-credentials --from-literal=api_key="$VAST_API_KEY"
+kubectl -n skypilot create secret generic r2-credentials \
+  --from-file=r2.credentials=$HOME/.cloudflare/r2.credentials \
+  --from-file=accountid=$HOME/.cloudflare/accountid
+kubectl -n skypilot create secret generic skypilot-basic-auth \
+  --from-literal=auth="$(htpasswd -nb admin "$SKY_PASSWORD")"
+```
+
+Then the SkyPilot API server, and point your local `sky` at it:
+
+```bash
+helm repo add skypilot https://helm.skypilot.co
+helm upgrade --install skypilot skypilot/skypilot-nightly --devel \
+  -n skypilot -f infra/k8s/skypilot-values.yaml
+uv tool install "skypilot[runpod,vast,kubernetes]"
+sky api login -e http://<server_ip>   # basic-auth user admin
+```
+
+Fill the bucket once, from the cluster (MAESTRO is downloaded straight from Google
+Storage, never uploaded from home): run `transcribe fetch-maestro` and `benchmark build`
+as CPU jobs (`sky/render.yaml`) writing into the mounted bucket.
+
+### Launch
+
+```bash
+sky jobs launch sky/train.yaml --env RUN=la3 --env SHA=$(git rev-parse HEAD)
+sky jobs queue                  # status; sky jobs logs <id> streams the log
+sky/sweep.sh                    # lookahead x model size, one GPU per job, in parallel
+```
+
+`sky/train.yaml` asks for the cheapest spot RTX 4090 or 5090 on RunPod or vast.ai. When a
+spot machine is reclaimed SkyPilot relaunches the job elsewhere and `--resume` continues
+from `runs/<name>/last.pt`. Log-mel features are computed on the GPU
+(`recordtime.transcribe.features_torch`, identical to the causal NumPy frontend), so the
+loader workers only read audio. `--tracker wandb` or `--tracker mlflow` (or
+`RECORDTIME_TRACKER`) sends metrics to W&B or MLflow; install with `--extra track`.
+
+**Choosing an instance.** Every progress line reports how the machine is used, e.g.
+`data wait 35%, CPU load 98% of 8, GPU 52%, GPU mem 3.1/24 GB`; the same numbers
+(`sys/*`) go to `history.jsonl` and the tracker. A high data-wait share with busy CPUs
+means the job needs more cores (`cpus:` in `sky/train.yaml`); low GPU use with idle CPUs
+means a cheaper GPU or a bigger batch would do. W&B additionally charts the host's CPU,
+GPU and memory over time. To use it: `sky jobs launch sky/train.yaml --env
+RECORDTIME_TRACKER=wandb --secret WANDB_API_KEY ...` (with `WANDB_API_KEY` in your shell).
+
+### Tear down
+
+```bash
+sky jobs cancel -a && sky down -a      # any GPU job and machine still alive
+sky status                             # should list nothing
+cd infra/terraform && terraform destroy   # k3s node (and the bucket, if empty)
+```
+
+R2 refuses to delete a bucket that still holds objects: empty it first
+(`rclone purge r2:recordtime`) if you want it gone, or keep the data and destroy only the
+server with `terraform destroy -target=hcloud_server.k3s`. Also check the RunPod and
+vast.ai consoles once after the first runs.
+
 ## Conventions
 
 - Score position: quarter notes from the start of the score ("quarters"); repeats are
