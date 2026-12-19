@@ -79,3 +79,21 @@ def test_partitura_import_does_not_download():
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
     assert out.returncode == 0, out.stderr[-2000:]
     assert out.stdout.strip().endswith("ok")
+
+
+def test_partitura_fluidsynth_is_switched_on_and_off(tmp_path):
+    pytest.importorskip("fluidsynth")
+    from recordtime._compat import import_partitura, partitura_fluidsynth
+
+    import_partitura()
+    from partitura.io import exportaudio
+    from partitura.utils import fluidsynth as pt_fluidsynth
+
+    before = (pt_fluidsynth.HAS_FLUIDSYNTH, exportaudio.save_wav_fluidsynth.__defaults__)
+    soundfont = tmp_path / "piano.sf2"
+    with partitura_fluidsynth(soundfont):
+        assert pt_fluidsynth.HAS_FLUIDSYNTH
+        assert exportaudio.HAS_FLUIDSYNTH
+        assert str(soundfont) in (exportaudio.save_wav_fluidsynth.__defaults__ or ())
+        assert str(soundfont) in (pt_fluidsynth.synthesize_fluidsynth.__defaults__ or ())
+    assert (pt_fluidsynth.HAS_FLUIDSYNTH, exportaudio.save_wav_fluidsynth.__defaults__) == before

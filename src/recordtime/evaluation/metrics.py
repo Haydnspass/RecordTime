@@ -7,6 +7,11 @@ follower is penalized for its latency.
 Position errors in quarters are converted to seconds with the local ground-truth tempo,
 which makes errors comparable across slow and fast passages (``50 ms`` means the same to
 an accompanist whatever the tempo).
+
+Evaluation instants are usually note onsets, and a follower can react to a note only
+after it sounds. ``grace_s`` sets how long after each instant the follower's report is
+read (the ground truth is still taken at the instant). Without it, whether a report made
+for that very onset counts would depend on sub-millisecond rounding.
 """
 
 from __future__ import annotations
@@ -77,15 +82,18 @@ def error_seconds(
     report_times: ArrayLike,
     report_positions: ArrayLike,
     eval_times: ArrayLike,
+    *,
+    grace_s: float = 0.0,
 ) -> NDArray[np.float64]:
     """Absolute follower error in seconds at each evaluation time (``nan`` if not playing).
 
-    Before the follower's first report the error is ``inf``.
+    The report is read ``grace_s`` after each time. Before the follower's first report the
+    error is ``inf``.
     """
     t = np.atleast_1d(np.asarray(eval_times, dtype=np.float64))
     true_pos = truth.position_at(t)
     qps = truth.tempo_at(t)
-    pred = latest_report(report_times, report_positions, t)
+    pred = latest_report(report_times, report_positions, t + grace_s)
     err = np.abs(pred - true_pos) / np.maximum(qps, 1e-6)
     err[np.isnan(pred) & ~np.isnan(true_pos)] = np.inf
     return err
@@ -96,22 +104,32 @@ def _recovery_times(
     *,
     report_times: NDArray[np.float64],
     report_positions: NDArray[np.float64],
+    eval_times: NDArray[np.float64] | None,
     threshold_s: float,
     hold_s: float,
     step_s: float,
+    grace_s: float,
 ) -> NDArray[np.float64]:
+    """Per segment after the first: time from its start until the follower is on track.
+
+    On track means every evaluation instant from then on, for ``hold_s``, has an error
+    within ``threshold_s``. With note onsets as instants, a follower that reports once per
+    note is judged when it can be right, not in the gaps between notes.
+    """
     out = []
     for seg in truth.segments[1:]:
-        grid = np.arange(seg.start_time, seg.end_time, step_s)
-        ok = error_seconds(truth, report_times, report_positions, grid) <= threshold_s
-        hold = max(1, round(hold_s / step_s))
+        if eval_times is None:
+            t = np.arange(seg.start_time, seg.end_time, step_s)
+        else:
+            t = eval_times[(eval_times >= seg.start_time) & (eval_times < seg.end_time)]
+        ok = error_seconds(truth, report_times, report_positions, t, grace_s=grace_s) <= threshold_s
+        # first good instant with no bad instant during the following hold_s
+        bad_times = t[~ok]
         recovered = np.inf
-        # First index from which ``hold`` consecutive samples are all within threshold.
-        run = 0
-        for i, good in enumerate(ok):
-            run = run + 1 if good else 0
-            if run >= hold:
-                recovered = grid[i - hold + 1] - seg.start_time
+        for ti in t[ok]:
+            j = np.searchsorted(bad_times, ti, side="right")
+            if j == len(bad_times) or bad_times[j] > ti + hold_s:
+                recovered = ti - seg.start_time
                 break
         out.append(recovered)
     return np.array(out, dtype=np.float64)
@@ -127,6 +145,7 @@ def evaluate_follower(
     recovery_threshold_s: float = 0.1,
     recovery_hold_s: float = 1.0,
     step_s: float = 0.01,
+    grace_s: float = 0.0,
 ) -> FollowerReport:
     """Evaluate follower reports against the ground truth.
 
@@ -140,14 +159,18 @@ def evaluate_follower(
         recovery_threshold_s: Error below which the follower counts as on track again.
         recovery_hold_s: How long it must stay on track to count as recovered.
         step_s: Grid resolution for default evaluation and recovery search.
+        grace_s: Reaction allowance: reports are read this long after each instant.
     """
     rt = np.asarray(report_times, dtype=np.float64)
     rp = np.asarray(report_positions, dtype=np.float64)
-    if eval_times is None:
-        eval_times = np.concatenate(
+    given = None if eval_times is None else np.sort(np.asarray(eval_times, dtype=np.float64))
+    if given is None:
+        instants = np.concatenate(
             [np.arange(s.start_time, s.end_time, step_s) for s in truth.segments]
         )
-    err = error_seconds(truth, rt, rp, eval_times)
+    else:
+        instants = given
+    err = error_seconds(truth, rt, rp, instants, grace_s=grace_s)
     err = err[~np.isnan(err)]
     finite = err[np.isfinite(err)]
     return FollowerReport(
@@ -160,8 +183,10 @@ def evaluate_follower(
             truth,
             report_times=rt,
             report_positions=rp,
+            eval_times=given,
             threshold_s=recovery_threshold_s,
             hold_s=recovery_hold_s,
             step_s=step_s,
+            grace_s=grace_s,
         ),
     )

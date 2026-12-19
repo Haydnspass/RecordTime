@@ -50,7 +50,13 @@ class TimingConfig:
 
 @dataclass(frozen=True)
 class ErrorConfig:
-    """Mistakes and hesitations, per score note or per score event."""
+    """Mistakes and hesitations, per score note or per score event.
+
+    Note-level rates (``p_miss``, ``p_wrong``, chord drops, fumbles, corrections) are
+    scaled by local difficulty: the notes per second the passage demands at the tempo it
+    is played, relative to ``difficulty_ref_nps``, raised to ``difficulty_exponent``
+    (0 turns the scaling off). Slow practice therefore also means fewer mistakes.
+    """
 
     p_miss: float = 0.0
     """Probability that a score note is not played."""
@@ -61,6 +67,26 @@ class ErrorConfig:
     p_hesitation: float = 0.0
     """Probability, per score event, of a pause before playing it."""
     hesitation_s: tuple[float, float] = (0.3, 1.5)
+    p_chord_incomplete: float = 0.0
+    """Probability, per chord of 3+ notes, that 1 to ``chord_drop_max`` notes are left
+    out, inner voices first (the bass and top notes are rarely lost)."""
+    chord_drop_max: int = 2
+    p_fumble: float = 0.0
+    """Probability, per score event, that a fumble starts: a short burst of events in
+    which many notes are missed or hit wrong."""
+    fumble_events: tuple[int, int] = (2, 5)
+    fumble_p_miss: float = 0.35
+    fumble_p_wrong: float = 0.25
+    p_correction: float = 0.0
+    """Probability, per score event, that the player stops after it and replays from up
+    to ``correction_back`` events earlier (a short jump back in the ground truth)."""
+    correction_back: tuple[int, int] = (0, 3)
+    correction_pause_s: tuple[float, float] = (0.15, 0.8)
+    p_wrong_before_correction: float = 0.7
+    """Probability that the event before a correction has a wrong note (its cause)."""
+    difficulty_ref_nps: float = 8.0
+    difficulty_exponent: float = 0.0
+    difficulty_clip: tuple[float, float] = (0.25, 4.0)
 
 
 @dataclass(frozen=True)
@@ -120,7 +146,15 @@ class SimulationConfig:
         """A clean run-through: whole piece, few mistakes, no stops."""
         return cls(
             tempo=TempoConfig(base_qpm=base_qpm),
-            errors=ErrorConfig(p_miss=0.005, p_wrong=0.003, p_extra=0.003),
+            errors=ErrorConfig(
+                p_miss=0.005,
+                p_wrong=0.003,
+                p_extra=0.003,
+                p_chord_incomplete=0.03,
+                p_fumble=0.001,
+                p_correction=0.001,
+                difficulty_exponent=0.5,
+            ),
         )
 
     @classmethod
@@ -128,7 +162,16 @@ class SimulationConfig:
         """A practice session: stops, restarts, slow passages, mistakes and hesitations."""
         return cls(
             tempo=TempoConfig(base_qpm=base_qpm, rubato_sigma=0.15),
-            errors=ErrorConfig(p_miss=0.02, p_wrong=0.015, p_extra=0.01, p_hesitation=0.01),
+            errors=ErrorConfig(
+                p_miss=0.02,
+                p_wrong=0.015,
+                p_extra=0.01,
+                p_hesitation=0.01,
+                p_chord_incomplete=0.15,
+                p_fumble=0.01,
+                p_correction=0.015,
+                difficulty_exponent=1.0,
+            ),
             session=PracticeConfig(mode="practice"),
         )
 
