@@ -138,7 +138,9 @@ def augment_audio(
     if rng.random() < config.p_eq:
         bands = [
             {
-                "freq_hz": float(np.exp(rng.uniform(*np.log(config.eq_freq_hz)))),
+                "freq_hz": min(
+                    float(np.exp(rng.uniform(*np.log(config.eq_freq_hz)))), 0.45 * sample_rate
+                ),
                 "gain_db": float(rng.uniform(*config.eq_gain_db)),
                 "q": float(rng.uniform(0.5, 3.0)),
             }

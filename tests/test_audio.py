@@ -229,3 +229,13 @@ def test_fluidsynth_sustain_pedal():
 def test_fluidsynth_missing_soundfont(tmp_path: Path):
     with pytest.raises(FileNotFoundError):
         FluidSynthPiano(tmp_path / "missing.sf2")
+
+
+@pytest.mark.parametrize("sample_rate", [8000, 11025])
+def test_augmentation_is_stable_at_low_sample_rates(sample_rate: int):
+    rng = np.random.default_rng(0)
+    audio = rng.normal(0, 0.1, sample_rate * 2)
+    for seed in range(20):
+        out, _ = augment_audio(audio, sample_rate, AugmentConfig(), np.random.default_rng(seed))
+        assert np.all(np.isfinite(out))
+        assert np.max(np.abs(out)) < 10

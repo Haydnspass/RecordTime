@@ -60,3 +60,34 @@ def test_recovery_after_restart(truth: Trajectory):
     never = pos.copy()
     never[t >= 12.0] = 0.0
     assert np.isinf(evaluate_follower(truth, t, never).recovery_s[0])
+
+
+def test_grace_reads_reports_after_the_instant():
+    truth = Trajectory((Segment(np.array([0.0, 10.0]), np.array([0.0, 10.0])),))
+    # the follower reports each beat 5 ms after it happens
+    times = np.arange(10) + 0.005
+    positions = np.arange(10.0)
+    eval_times = np.arange(1, 10, dtype=np.float64)
+    strict = error_seconds(truth, times, positions, eval_times)
+    np.testing.assert_allclose(strict, 1.0)
+    graced = error_seconds(truth, times, positions, eval_times, grace_s=0.01)
+    np.testing.assert_allclose(graced, 0.0)
+    report = evaluate_follower(truth, times, positions, eval_times=eval_times, grace_s=0.01)
+    assert report.within[0.05] == 1.0
+
+
+def test_recovery_is_judged_at_onsets():
+    # two passages; the follower reports once per note (every 0.5 s), exactly right
+    seg1 = Segment(np.array([0.0, 5.0]), np.array([0.0, 10.0]))
+    seg2 = Segment(np.array([6.0, 11.0]), np.array([0.0, 10.0]))  # jump back to the start
+    truth = Trajectory((seg1, seg2))
+    onsets = np.r_[np.arange(0, 5, 0.5), np.arange(6, 11, 0.5)]
+    positions = truth.position_at(onsets)
+    # after the restart it needs two notes to find its place
+    lost = (onsets >= 6) & (onsets < 7)
+    reported = np.where(lost, 10.0, positions)
+    report = evaluate_follower(truth, onsets, reported, eval_times=onsets, grace_s=0.01)
+    np.testing.assert_allclose(report.recovery_s, [1.0])
+    # on a dense grid, the held position between notes never stays within 100 ms
+    dense = evaluate_follower(truth, onsets, reported, grace_s=0.01)
+    assert np.isinf(dense.recovery_s[0])

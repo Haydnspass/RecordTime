@@ -1,0 +1,371 @@
+"""A fixed, reproducible benchmark set: simulated and real performances with ground truth.
+
+Layout of a built benchmark::
+
+    <root>/manifest.json
+    <root>/<piece>/score.<ext>             # copy of the score
+    <root>/<piece>/<case>/performance.mid  # what the follower hears (MIDI input)
+    <root>/<piece>/<case>/performance.flac # ... or its rendering (audio input)
+    <root>/<piece>/<case>/truth.npz        # trajectory and evaluation times
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+from dataclasses import asdict, dataclass, field
+from enum import StrEnum
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+import numpy as np
+
+from recordtime.audio import (
+    AdditivePiano,
+    AdditivePianoConfig,
+    AugmentConfig,
+    FluidSynthPiano,
+    render_notes,
+)
+from recordtime.benchmark.asap import asap_performances
+from recordtime.midi import read_midi_notes, read_midi_pedal
+from recordtime.score import load_score
+from recordtime.simulate import SimulationConfig, simulate_performance
+from recordtime.trajectory import Trajectory
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
+
+    from numpy.typing import NDArray
+
+    from recordtime.audio.render import Renderer
+
+MANIFEST = "manifest.json"
+FORMAT_VERSION = 3
+DEFAULT_QPM = 72.0
+
+
+class CaseKind(StrEnum):
+    """What a benchmark case tests."""
+
+    performance = "performance"
+    """Simulated run-through: rubato, timing noise, few mistakes."""
+    practice = "practice"
+    """Simulated practice session: stops, restarts, jumps, slow passages, mistakes."""
+    real = "real"
+    """Real performance MIDI (ASAP), evaluated at annotated beats."""
+
+
+@dataclass(frozen=True)
+class Case:
+    """One performance to follow. Paths are relative to the benchmark root."""
+
+    id: str
+    piece: str
+    kind: CaseKind
+    score: str
+    midi: str
+    truth: str
+    duration_s: float
+    qpm: float
+    """Typical tempo of the piece (quarters per minute), known to followers."""
+    audio: str | None = None
+    meta: dict[str, object] = field(default_factory=dict)
+
+    def load_truth(self, root: Path) -> tuple[Trajectory, NDArray[np.float64]]:
+        """Ground-truth trajectory and the times to evaluate at."""
+        with np.load(root / self.truth) as data:
+            traj = Trajectory.from_arrays(
+                data["trajectory_time"], data["trajectory_position"], data["trajectory_segment"]
+            )
+            return traj, data["eval_times"]
+
+
+@dataclass(frozen=True)
+class Benchmark:
+    """A built benchmark: its root directory and cases."""
+
+    root: Path
+    cases: tuple[Case, ...]
+    meta: dict[str, object] = field(default_factory=dict)
+
+    @classmethod
+    def load(cls, root: Path) -> Benchmark:
+        """Read ``manifest.json`` under ``root``."""
+        data = json.loads((root / MANIFEST).read_text())
+        if data.get("format_version") != FORMAT_VERSION:
+            msg = f"unsupported benchmark format {data.get('format_version')!r}"
+            raise ValueError(msg)
+        cases = tuple(_case_from_json(c) for c in data["cases"])
+        return cls(root, cases, data.get("meta", {}))
+
+    def save(self) -> Path:
+        """Write ``manifest.json``."""
+        path = self.root / MANIFEST
+        data = {
+            "format_version": FORMAT_VERSION,
+            "meta": self.meta,
+            "cases": [asdict(c) for c in self.cases],
+        }
+        path.write_text(json.dumps(data, indent=1))
+        return path
+
+
+def _case_from_json(data: dict[str, Any]) -> Case:
+    fields = dict(data)
+    fields["kind"] = CaseKind(fields["kind"])
+    return Case(**fields)
+
+
+@dataclass(frozen=True)
+class PieceSpec:
+    """A score to simulate performances of."""
+
+    name: str
+    score: Path
+    qpm: float | None = None
+    """Base tempo for simulation; ``None``: from real performances, else the default."""
+
+    @classmethod
+    def parse(cls, spec: str) -> PieceSpec:
+        """Parse ``[name=]path[@qpm]``, e.g. ``nocturne=scores/op48.mxl@50``."""
+        name, _, rest = spec.rpartition("=") if "=" in spec else ("", "", spec)
+        path, _, qpm = rest.partition("@")
+        score = Path(path)
+        return cls(name or slug(score.stem), score, float(qpm) if qpm else None)
+
+
+def slug(text: str) -> str:
+    """File-name friendly lower-case id."""
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def _eval_times_simulated(notes: NDArray[np.void], traj: Trajectory) -> NDArray[np.float64]:
+    """Onsets of performed score notes while playing (unique, ascending)."""
+    onsets = np.unique(notes["onset"][notes["score_index"] >= 0])
+    return onsets[~np.isnan(traj.position_at(onsets))]
+
+
+NOTE_BEAT_TOLERANCE_S = 0.03
+
+
+def _beats_with_notes(beat_times: NDArray[np.float64], midi: Path) -> NDArray[np.float64]:
+    """Beats at which a performed note starts (within :data:`NOTE_BEAT_TOLERANCE_S`).
+
+    At other beats (held notes, rests) a follower that updates on notes cannot know the
+    position yet, so these are left out, as in the note-onset evaluation of simulated
+    performances.
+    """
+    onsets = np.sort(read_midi_notes(midi)[:, 0])
+    if not len(onsets):
+        return beat_times[:0]
+    i = np.searchsorted(onsets, beat_times)
+    after = onsets[np.minimum(i, len(onsets) - 1)]
+    before = onsets[np.maximum(i - 1, 0)]
+    gap = np.minimum(np.abs(after - beat_times), np.abs(before - beat_times))
+    return beat_times[gap <= NOTE_BEAT_TOLERANCE_S]
+
+
+def _save_truth(path: Path, traj: Trajectory, eval_times: NDArray[np.float64]) -> None:
+    arrays = traj.to_arrays()
+    np.savez_compressed(
+        path,
+        trajectory_time=arrays["time"],
+        trajectory_position=arrays["position"],
+        trajectory_segment=arrays["segment"],
+        eval_times=eval_times,
+    )
+
+
+def make_renderer_factory(
+    soundfonts: Sequence[Path] = (),
+) -> Callable[[int, np.random.Generator], Renderer]:
+    """Renderer per case: cycle through SoundFonts, or a random additive timbre."""
+
+    def factory(i: int, rng: np.random.Generator) -> Renderer:
+        if soundfonts:
+            return FluidSynthPiano(soundfonts[i % len(soundfonts)])
+        return AdditivePiano(AdditivePianoConfig.sample(rng), seed=int(rng.integers(2**31)))
+
+    return factory
+
+
+class _Builder:
+    def __init__(
+        self,
+        root: Path,
+        *,
+        renderer: Callable[[int, np.random.Generator], Renderer] | None,
+        sample_rate: int,
+        log: Callable[[str], None],
+    ) -> None:
+        self.root = root
+        self.renderer = renderer
+        self.sample_rate = sample_rate
+        self.log = log
+        self.cases: list[Case] = []
+        self.scores: dict[str, str] = {}
+
+    def copy_score(self, piece: str, score: Path) -> str:
+        if piece not in self.scores:
+            dest = self.root / piece / f"score{score.suffix}"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(score, dest)
+            self.scores[piece] = dest.relative_to(self.root).as_posix()
+        return self.scores[piece]
+
+    def add(
+        self,
+        *,
+        piece: str,
+        case_id: str,
+        kind: CaseKind,
+        write_midi: Callable[[Path], object],
+        traj: Trajectory,
+        eval_times: NDArray[np.float64],
+        rng: np.random.Generator,
+        qpm: float,
+        meta: dict[str, object],
+    ) -> None:
+        case_dir = self.root / piece / case_id
+        case_dir.mkdir(parents=True, exist_ok=True)
+        midi = case_dir / "performance.mid"
+        write_midi(midi)
+        _save_truth(case_dir / "truth.npz", traj, eval_times)
+        audio = None
+        duration = float(traj.segments[-1].end_time)
+        if self.renderer is not None:
+            renderer = self.renderer(len(self.cases), rng)
+            rendered = render_notes(
+                read_midi_notes(midi),
+                renderer,
+                sample_rate=self.sample_rate,
+                pedal=read_midi_pedal(midi),
+                augment=AugmentConfig(),
+                rng=rng,
+            )
+            audio_path = rendered.save(case_dir / "performance.flac")
+            audio = audio_path.relative_to(self.root).as_posix()
+            meta = {**meta, "renderer": rendered.info["renderer"]}
+            duration = max(duration, rendered.duration)
+        rel = f"{piece}/{case_id}"
+        self.cases.append(
+            Case(
+                id=f"{piece}/{case_id}",
+                piece=piece,
+                kind=kind,
+                score=self.scores[piece],
+                midi=f"{rel}/performance.mid",
+                truth=f"{rel}/truth.npz",
+                duration_s=duration,
+                qpm=qpm,
+                audio=audio,
+                meta=meta,
+            )
+        )
+        self.log(f"{piece}/{case_id}: {kind}, {duration:.0f} s")
+
+
+def build_benchmark(
+    root: Path,
+    pieces: Sequence[PieceSpec] = (),
+    *,
+    asap_root: Path | None = None,
+    asap_pieces: Sequence[str] = (),
+    n_performance: int = 4,
+    n_practice: int = 4,
+    renderer: Callable[[int, np.random.Generator], Renderer] | None = None,
+    sample_rate: int = 22_050,
+    seed: int = 0,
+    log: Callable[[str], None] = lambda _: None,
+) -> Benchmark:
+    """Build a benchmark under ``root`` (must not contain one already).
+
+    Args:
+        root: Output directory.
+        pieces: Scores to simulate ``n_performance`` run-throughs and ``n_practice``
+            practice sessions of.
+        asap_root: Local copy of the ASAP dataset (with ``metadata.csv``).
+        asap_pieces: ASAP folders (e.g. ``Chopin/Ballades/1``) whose real performances
+            to include. A simulated piece with the same score name (the folder as a slug,
+            e.g. ``chopin-ballades-1``) gets its simulation tempo from them.
+        n_performance: Simulated run-throughs per piece.
+        n_practice: Simulated practice sessions per piece.
+        renderer: Makes the renderer for each case (see :func:`make_renderer_factory`);
+            ``None`` writes MIDI only.
+        sample_rate: Audio sample rate.
+        seed: Seed for everything random; the same arguments give the same benchmark.
+        log: Progress callback.
+    """
+    if (root / MANIFEST).exists():
+        msg = f"{root} already contains a benchmark"
+        raise FileExistsError(msg)
+    if asap_pieces and asap_root is None:
+        msg = "asap_pieces needs asap_root"
+        raise ValueError(msg)
+    builder = _Builder(root, renderer=renderer, sample_rate=sample_rate, log=log)
+    rng = np.random.default_rng(seed)
+    real_qpm: dict[str, float] = {}
+
+    for folder in asap_pieces:
+        assert asap_root is not None
+        piece = slug(folder)
+        perfs = asap_performances(asap_root, folder)
+        builder.copy_score(piece, perfs[0].score_file)
+        annotated = []
+        for perf in perfs:
+            try:
+                annotated.append((perf, *perf.beats()))
+            except ValueError as exc:  # beats that cannot be paired with the score
+                log(f"skipping {folder}/{perf.name}: {exc}")
+        tempi = [60 * (q[-1] - q[0]) / (t[-1] - t[0]) for _, t, q in annotated]
+        real_qpm[piece] = float(np.median(tempi))
+        for (perf, times, _), case_rng in zip(annotated, rng.spawn(len(annotated)), strict=True):
+            builder.add(
+                piece=piece,
+                case_id=f"real-{slug(perf.name)}",
+                kind=CaseKind.real,
+                write_midi=lambda p, src=perf.performance_file: shutil.copyfile(src, p),
+                traj=perf.trajectory(),
+                eval_times=_beats_with_notes(times, perf.performance_file),
+                rng=case_rng,
+                qpm=real_qpm[piece],
+                meta={"source": "asap", "performance": perf.name, "beats": len(times)},
+            )
+
+    for spec in pieces:
+        score = load_score(spec.score)
+        builder.copy_score(spec.name, spec.score)
+        qpm = spec.qpm or real_qpm.get(spec.name, DEFAULT_QPM)
+        configs = [(CaseKind.performance, SimulationConfig.performance(qpm))] * n_performance
+        configs += [(CaseKind.practice, SimulationConfig.practice(qpm))] * n_practice
+        counts = dict.fromkeys(CaseKind, 0)
+        for (kind, config), case_rng in zip(configs, rng.spawn(len(configs)), strict=True):
+            perf = simulate_performance(score, config, case_rng)
+            builder.add(
+                piece=spec.name,
+                case_id=f"{kind}-{counts[kind]:02d}",
+                kind=kind,
+                write_midi=perf.to_midi,
+                traj=perf.trajectory,
+                eval_times=_eval_times_simulated(perf.notes, perf.trajectory),
+                rng=case_rng,
+                qpm=qpm,
+                meta={"base_qpm": perf.base_qpm, "passages": len(perf.passages)},
+            )
+            counts[kind] += 1
+
+    bench = Benchmark(
+        root,
+        tuple(builder.cases),
+        {
+            "seed": seed,
+            "sample_rate": sample_rate,
+            "audio": renderer is not None,
+            "pieces": [{"name": p.name, "score": str(p.score), "qpm": p.qpm} for p in pieces],
+            "asap_pieces": list(asap_pieces),
+        },
+    )
+    bench.save()
+    return bench

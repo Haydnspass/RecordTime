@@ -1,0 +1,243 @@
+"""Run score followers over a benchmark and summarize the results."""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import time
+import traceback
+import warnings
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any, Literal, Protocol
+
+import numpy as np
+
+from recordtime.benchmark.dataset import Benchmark, Case, CaseKind
+from recordtime.evaluation import evaluate_follower
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable, Sequence
+    from pathlib import Path
+
+    from numpy.typing import NDArray
+
+
+class RunFn(Protocol):
+    """Run a follower offline on a performance file."""
+
+    def __call__(
+        self, score: Path, performance: Path, /, *, qpm: float | None
+    ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+        """Return ``(report_times, report_positions)``; ``qpm`` is the expected tempo."""
+        ...
+
+
+InputType = Literal["midi", "audio"]
+Row = dict[str, Any]
+"""One result: case and follower identity, metrics, run time, or an ``error``."""
+DEFAULT_GRACE_S = 0.01
+"""Reaction allowance: reports are read this long after each note onset or beat."""
+DEFAULT_FOLLOWERS = (
+    "sequential",
+    "mm-midi-pthmm",
+    "mm-midi-arzt",
+    "mm-midi-dixon",
+    "mm-audio-arzt",
+)
+"""Matchmaker's audio ``dixon`` is left out: it returns an empty path (pymatchmaker 0.x)."""
+
+
+@dataclass(frozen=True)
+class Follower:
+    """A score follower that can be run offline on a performance file."""
+
+    name: str
+    input: InputType
+    run: RunFn
+
+
+def get_follower(name: str) -> Follower:
+    """Look up a follower by name.
+
+    ``sequential`` is the naive floor; ``mm-<midi|audio>-<method>`` is any Matchmaker
+    method (needs the ``baselines`` extra).
+    """
+    if name == "sequential":
+        from recordtime.baselines.naive import run_sequential  # noqa: PLC0415
+
+        return Follower(name, "midi", run_sequential)
+    parts = name.split("-", 2)
+    if len(parts) == 3 and parts[0] == "mm" and parts[1] in {"midi", "audio"}:
+        input_type: InputType = "midi" if parts[1] == "midi" else "audio"
+        method = parts[2]
+
+        def run(
+            score: Path, perf: Path, *, qpm: float | None
+        ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+            from recordtime.baselines.matchmaker import run_matchmaker  # noqa: PLC0415
+
+            return run_matchmaker(score, perf, input_type=input_type, method=method, qpm=qpm)
+
+        return Follower(name, input_type, run)
+    msg = f"unknown follower {name!r} (use 'sequential' or 'mm-<midi|audio>-<method>')"
+    raise ValueError(msg)
+
+
+def run_case(
+    root: Path, case: Case, follower_name: str, *, grace_s: float = DEFAULT_GRACE_S
+) -> Row:
+    """Run one follower on one case; failures are recorded, not raised."""
+    follower = get_follower(follower_name)
+    row: Row = {
+        "case": case.id,
+        "piece": case.piece,
+        "kind": str(case.kind),
+        "follower": follower.name,
+        "input": follower.input,
+        "duration_s": case.duration_s,
+    }
+    perf = case.midi if follower.input == "midi" else case.audio
+    if perf is None:
+        return {**row, "error": "no audio in this benchmark"}
+    truth, eval_times = case.load_truth(root)
+    start = time.perf_counter()
+    try:
+        with (
+            contextlib.redirect_stdout(io.StringIO()),
+            warnings.catch_warnings(),
+        ):
+            warnings.simplefilter("ignore")
+            times, positions = follower.run(root / case.score, root / perf, qpm=case.qpm)
+    except Exception as exc:  # a broken follower must not stop the run
+        return {**row, "error": f"{type(exc).__name__}: {exc}", "traceback": traceback.format_exc()}
+    runtime = time.perf_counter() - start
+    report = evaluate_follower(truth, times, positions, eval_times=eval_times, grace_s=grace_s)
+    recovered = report.recovery_s[np.isfinite(report.recovery_s)]
+    return {
+        **row,
+        **report.summary(),
+        "runtime_s": runtime,
+        "realtime_factor": runtime / max(case.duration_s, 1e-9),
+        "n_restarts": len(report.recovery_s),
+        "n_recovered": len(recovered),
+        "error": None,
+    }
+
+
+def run_benchmark(
+    bench: Benchmark,
+    followers: Sequence[str] = DEFAULT_FOLLOWERS,
+    *,
+    kinds: Iterable[CaseKind] | None = None,
+    jobs: int = 1,
+    grace_s: float = DEFAULT_GRACE_S,
+    log: Callable[[str], None] = lambda _: None,
+) -> list[Row]:
+    """Run every follower on every case (of the given kinds); one result row each.
+
+    ``grace_s`` is the reaction allowance (see :func:`~recordtime.evaluation.error_seconds`).
+    """
+    for name in followers:
+        get_follower(name)  # fail early on typos
+    wanted = set(kinds) if kinds is not None else set(CaseKind)
+    tasks = [(c, f) for c in bench.cases if c.kind in wanted for f in followers]
+    rows: list[Row] = []
+
+    def done(row: Row) -> None:
+        rows.append(row)
+        status = row["error"] or f"within 100 ms {row['within_100ms']:.2f}"
+        log(f"[{len(rows)}/{len(tasks)}] {row['follower']:<16} {row['case']}: {status}")
+
+    if jobs <= 1:
+        for case, name in tasks:
+            done(run_case(bench.root, case, name, grace_s=grace_s))
+    else:
+        with ProcessPoolExecutor(jobs) as pool:
+            futures = [pool.submit(run_case, bench.root, c, f, grace_s=grace_s) for c, f in tasks]
+            for fut in futures:
+                done(fut.result())
+    return rows
+
+
+def summarize(rows: Sequence[Row]) -> list[Row]:
+    """One row per (follower, case kind): pooled accuracy, recovery and speed."""
+    groups: dict[tuple[str, str], list[Row]] = {}
+    for row in rows:
+        groups.setdefault((str(row["follower"]), str(row["kind"])), []).append(row)
+    out = []
+    for (follower, kind), group in sorted(groups.items()):
+        ok = [r for r in group if r["error"] is None]
+        n_eval = np.array([float(r["n_eval"]) for r in ok])
+
+        def pooled(key: str, ok: list = ok, n_eval: NDArray = n_eval) -> float:
+            vals = np.array([float(r[key]) for r in ok])
+            return float(np.sum(vals * n_eval) / np.sum(n_eval)) if np.sum(n_eval) else np.nan
+
+        restarts = sum(int(r["n_restarts"]) for r in ok)
+        recovered = sum(int(r["n_recovered"]) for r in ok)
+        recov = [float(r["median_recovery_s"]) for r in ok]
+        out.append(
+            {
+                "follower": follower,
+                "kind": kind,
+                "cases": len(group),
+                "failed": len(group) - len(ok),
+                "within_50ms": pooled("within_50ms"),
+                "within_100ms": pooled("within_100ms"),
+                "within_300ms": pooled("within_300ms"),
+                "median_error_ms": float(np.median([r["median_error_ms"] for r in ok]))
+                if ok
+                else np.nan,
+                "recovered": f"{recovered}/{restarts}" if restarts else "-",
+                "median_recovery_s": float(np.nanmedian(recov))
+                if restarts and recovered
+                else np.nan,
+                "realtime_factor": float(np.median([r["realtime_factor"] for r in ok]))
+                if ok
+                else np.nan,
+            }
+        )
+    return out
+
+
+def markdown_table(summary: Sequence[Row]) -> str:
+    """Render :func:`summarize` output as a Markdown table."""
+    headers = [
+        ("follower", "Follower"),
+        ("kind", "Cases"),
+        ("within_50ms", "≤50 ms"),
+        ("within_100ms", "≤100 ms"),
+        ("within_300ms", "≤300 ms"),
+        ("median_error_ms", "Median error"),
+        ("recovered", "Recovered restarts"),
+        ("median_recovery_s", "Recovery time"),
+        ("realtime_factor", "Run time / audio"),
+    ]
+
+    formats = {
+        "within_50ms": "{:.0%}",
+        "within_100ms": "{:.0%}",
+        "within_300ms": "{:.0%}",
+        "median_error_ms": "{:.0f} ms",
+        "median_recovery_s": "{:.1f} s",
+        "realtime_factor": "{:.3f}",
+    }
+
+    def fmt(key: str, row: Row) -> str:
+        v = row[key]
+        if key == "kind":
+            failed = f", {row['failed']} failed" if row["failed"] else ""
+            return f"{v} ({row['cases']}{failed})"
+        if isinstance(v, float):
+            if np.isnan(v):
+                return "-"
+            return "never" if np.isinf(v) else formats[key].format(v)
+        return str(v)
+
+    lines = [
+        "| " + " | ".join(h for _, h in headers) + " |",
+        "|" + "|".join("---" for _ in headers) + "|",
+    ]
+    lines += ["| " + " | ".join(fmt(k, row) for k, _ in headers) + " |" for row in summary]
+    return "\n".join(lines)

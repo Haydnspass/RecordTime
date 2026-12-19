@@ -24,7 +24,10 @@ Data and evaluation foundations:
     asynchrony noise, dynamics;
   - practice sessions: passages with stops, restarts (jump back), skips forward, pauses
     and slow practice;
-  - mistakes: missed, wrong and extra notes, hesitations;
+  - mistakes: missed, wrong and extra notes, hesitations; incomplete chords (inner
+    voices dropped first), fumbles (bursts of misses and wrong notes), and corrections
+    (stop after a wrong note, go back a few chords, replay). Mistake rates rise with the
+    notes per second a passage demands at the tempo it is played;
   - sustain pedal (CC64): syncopated pedalling, changed shortly after the bass note
     changes, released at stops. `SimulatedPerformance.sounding_offsets` gives when notes
     actually stop sounding.
@@ -43,7 +46,16 @@ Data and evaluation foundations:
   - augmentation: synthetic rooms (RT60, direct-to-reverb ratio), mic EQ and filters,
     coloured background noise at a target SNR, gain. The direct sound is never delayed.
 - **Baselines** (`recordtime.baselines`): reference followers from
-  [Matchmaker](https://pymatchmaker.readthedocs.io) (OLTW, HMM).
+  [Matchmaker](https://pymatchmaker.readthedocs.io) (OLTW, HMM), and a naive
+  sequential follower as a floor.
+- **Benchmark** (`recordtime.benchmark`): a fixed, reproducible test set and a runner.
+  - simulated run-throughs and practice sessions of each score, as MIDI and as audio
+    rendered on several pianos with room and mic augmentation;
+  - real performances from the [ASAP dataset](https://github.com/fosfrancesco/asap-dataset),
+    evaluated at annotated beats where a note starts (the true position is known only at
+    beats, and at a beat without a new note a follower cannot know it yet);
+  - every follower runs on every case; results per case (`results.jsonl`) and a summary
+    table (`summary.md`) with accuracy, recovery after restarts and run time.
 
 ## Development
 
@@ -71,6 +83,21 @@ Render them to augmented audio:
 uv run recordtime render out/ --out audio/                        # additive synth
 uv run recordtime render out/ --out audio/ --soundfont piano.sf2  # sampled piano
 ```
+
+Build and run the benchmark (with a local copy of ASAP for real performances):
+
+```bash
+uv run recordtime benchmark build bench/ \
+    -s ballade=path/to/ballade.musicxml -s nocturne=path/to/op48-1.mxl@50 \
+    --asap-root path/to/asap --asap-piece Chopin/Ballades/1 --soundfont piano.sf2
+uv run recordtime benchmark run bench/ -j 8          # default followers
+uv run recordtime benchmark run bench/ -f mm-audio-arzt --kind practice
+```
+
+Scores are given as `[name=]path[@qpm]`. A simulated piece named like an ASAP folder
+(`chopin-ballades-1`) takes its tempo from the real performances. Followers report
+positions after each note; `--grace-ms` (default 10) sets how long after a note onset or
+beat their report is read.
 
 Refresh the onset calibration with `uv run recordtime calibrate piano.sf2`.
 SoundFont rendering needs the FluidSynth library (`brew install fluid-synth`) and

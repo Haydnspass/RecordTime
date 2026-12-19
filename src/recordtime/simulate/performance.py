@@ -11,6 +11,7 @@ import numpy as np
 from recordtime.midi import write_midi
 from recordtime.pedal import PEDAL_DTYPE, empty_pedal, sounding_offsets
 from recordtime.simulate.config import SimulationConfig
+from recordtime.simulate.mistakes import difficulty, insert_corrections, note_density, plan_mistakes
 from recordtime.simulate.pedalling import plan_pedal
 from recordtime.simulate.practice import Passage, plan_passages
 from recordtime.simulate.tempo import position_to_time, sample_tempo_curve
@@ -154,8 +155,14 @@ def _play_notes(
     config: SimulationConfig,
     rng: np.random.Generator,
     dyn_level: float,
+    factor: NDArray[np.float64],
+    forced_wrong: frozenset[int],
 ) -> tuple[list[_NoteRow], list[int], float]:
-    """Perform the score notes of a passage: timing noise, dynamics, misses, wrong notes."""
+    """Perform the score notes of a passage: timing noise, dynamics and mistakes.
+
+    ``factor`` is the difficulty multiplier of each score note (see
+    :func:`~recordtime.simulate.mistakes.difficulty`).
+    """
     tim, err = config.timing, config.errors
     n = len(in_passage)
     onsets = (
@@ -168,16 +175,19 @@ def _play_notes(
         (ends - onsets) * rng.uniform(*tim.articulation, n), tim.min_duration_s
     )
 
+    miss, wrong = plan_mistakes(
+        score, in_passage, factor[in_passage], err, rng, forced_wrong_events=forced_wrong
+    )
     rows: list[_NoteRow] = []
     missed: list[int] = []
     for j, i in enumerate(in_passage):
         dyn_level += 0.1 * (tim.velocity_mean - dyn_level) + rng.normal(0, tim.velocity_sigma * 0.3)
         velocity = int(np.clip(round(dyn_level + rng.normal(0, tim.velocity_note_sigma)), 1, 127))
-        if rng.random() < err.p_miss:
+        if miss[j]:
             missed.append(int(i))
             continue
         pitch, kind = int(score.pitch[i]), NoteKind.CORRECT
-        if rng.random() < err.p_wrong:
+        if wrong[j]:
             pitch += int(rng.choice([-2, -1, 1, 2]))
             kind = NoteKind.WRONG
         rows.append((float(onsets[j]), float(offsets[j]), pitch, velocity, int(i), int(kind)))
@@ -227,7 +237,17 @@ def simulate_performance(
     tc, err = config.tempo, config.errors
 
     base_qpm = tc.base_qpm * float(np.exp(rng.normal(0.0, tc.base_qpm_sigma)))
-    passages = plan_passages(score, config.session, rng)
+    density = note_density(score)
+    planned = plan_passages(score, config.session, rng)
+    passages: list[Passage] = []
+    forced_wrong: set[int] = set()
+    for planned_passage in planned:
+        qps = base_qpm / 60.0 * planned_passage.tempo_scale
+        event_factor = np.zeros(len(score.events))
+        np.maximum.at(event_factor, score.note_event_index, difficulty(density, qps, err))
+        pieces, forced = insert_corrections(score, planned_passage, event_factor, err, rng)
+        passages += pieces
+        forced_wrong |= forced
     # Tempo curves extend past each passage end so note releases can be timed.
     tail = float(np.max(score.duration, initial=1.0)) + 1.0
 
@@ -264,7 +284,14 @@ def simulate_performance(
         segments.append(Segment(seg_time + clock, seg_pos))
 
         rows, passage_missed, dyn_level = _play_notes(
-            score, in_passage, timing, config=config, rng=rng, dyn_level=dyn_level
+            score,
+            in_passage,
+            timing,
+            config=config,
+            rng=rng,
+            dyn_level=dyn_level,
+            factor=difficulty(density, base_qpm / 60.0 * passage.tempo_scale, err),
+            forced_wrong=frozenset(forced_wrong),
         )
         note_rows += rows
         missed += passage_missed

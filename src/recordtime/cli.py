@@ -9,6 +9,8 @@ from typing import Annotated
 import typer
 
 app = typer.Typer(no_args_is_help=True, help="Score following for piano.")
+bench_app = typer.Typer(no_args_is_help=True, help="Build and run the follower benchmark.")
+app.add_typer(bench_app, name="benchmark")
 
 
 class Mode(StrEnum):
@@ -156,6 +158,124 @@ def calibrate(
             f"{path.name}: onset delay median {float(np.median(d)):.1f} ms, "
             f"range {d.min():.1f}-{d.max():.1f} ms -> {piano.calibration_path.name}"
         )
+
+
+@bench_app.command("build")
+def benchmark_build(
+    out: Annotated[Path, typer.Argument(file_okay=False, help="Output directory.")],
+    scores: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--score",
+            "-s",
+            help="Score to simulate, as [name=]path[@qpm]. Repeat for several pieces.",
+        ),
+    ] = None,
+    asap_root: Annotated[
+        Path | None,
+        typer.Option(exists=True, file_okay=False, help="Local copy of the ASAP dataset."),
+    ] = None,
+    asap_pieces: Annotated[
+        list[str] | None,
+        typer.Option("--asap-piece", help="ASAP folder with real performances to include."),
+    ] = None,
+    n_performance: Annotated[int, typer.Option(min=0, help="Run-throughs per piece.")] = 4,
+    n_practice: Annotated[int, typer.Option(min=0, help="Practice sessions per piece.")] = 4,
+    audio: Annotated[bool, typer.Option(help="Render audio for audio followers.")] = True,
+    soundfonts: Annotated[
+        list[Path] | None,
+        typer.Option(
+            "--soundfont",
+            exists=True,
+            dir_okay=False,
+            help="SoundFont(s) to cycle through; without one the additive synth is used.",
+        ),
+    ] = None,
+    sample_rate: Annotated[int, typer.Option("--sr", min=8000)] = 22_050,
+    seed: Annotated[int, typer.Option(help="Random seed.")] = 0,
+) -> None:
+    """Build a fixed benchmark set of simulated and real performances."""
+    from recordtime.benchmark import (  # noqa: PLC0415
+        PieceSpec,
+        build_benchmark,
+        make_renderer_factory,
+    )
+
+    pieces = [PieceSpec.parse(s) for s in scores or []]
+    for piece in pieces:
+        if not piece.score.is_file():
+            raise typer.BadParameter(f"no such file: {piece.score}", param_hint="--score")
+    if not pieces and not asap_pieces:
+        raise typer.BadParameter("give at least one --score or --asap-piece")
+    bench = build_benchmark(
+        out,
+        pieces,
+        asap_root=asap_root,
+        asap_pieces=asap_pieces or [],
+        n_performance=n_performance,
+        n_practice=n_practice,
+        renderer=make_renderer_factory(soundfonts or []) if audio else None,
+        sample_rate=sample_rate,
+        seed=seed,
+        log=typer.echo,
+    )
+    typer.echo(f"{len(bench.cases)} cases -> {out}")
+
+
+@bench_app.command("run")
+def benchmark_run(
+    root: Annotated[Path, typer.Argument(exists=True, file_okay=False, help="Benchmark.")],
+    followers: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--follower",
+            "-f",
+            help="'sequential' or 'mm-<midi|audio>-<method>'. Default: a standard set.",
+        ),
+    ] = None,
+    kinds: Annotated[
+        list[str] | None,
+        typer.Option("--kind", help="Only these case kinds: performance, practice, real."),
+    ] = None,
+    out: Annotated[Path | None, typer.Option(file_okay=False, help="Results directory.")] = None,
+    jobs: Annotated[int, typer.Option("--jobs", "-j", min=1, help="Parallel runs.")] = 1,
+    grace_ms: Annotated[
+        float,
+        typer.Option(min=0, help="Reaction allowance: read reports this long after onsets."),
+    ] = 10.0,
+) -> None:
+    """Run followers on a benchmark; writes ``results.jsonl`` and ``summary.md``."""
+    import json  # noqa: PLC0415
+
+    from recordtime.benchmark import (  # noqa: PLC0415
+        DEFAULT_FOLLOWERS,
+        Benchmark,
+        CaseKind,
+        markdown_table,
+        run_benchmark,
+        summarize,
+    )
+
+    bench = Benchmark.load(root)
+    try:
+        case_kinds = [CaseKind(k) for k in kinds] if kinds else None
+        rows = run_benchmark(
+            bench,
+            followers or DEFAULT_FOLLOWERS,
+            kinds=case_kinds,
+            jobs=jobs,
+            grace_s=grace_ms / 1e3,
+            log=typer.echo,
+        )
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    out = out or root / "results"
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / "results.jsonl").open("w") as f:
+        f.writelines(json.dumps(row) + "\n" for row in rows)
+    table = markdown_table(summarize(rows))
+    (out / "summary.md").write_text(table + "\n")
+    typer.echo("\n" + table)
 
 
 if __name__ == "__main__":
