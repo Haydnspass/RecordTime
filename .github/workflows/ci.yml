@@ -99,11 +99,29 @@ jobs:
           path: dist/
           retention-days: 14
 
+  app:
+    name: Mac app (Swift)
+    # SwiftUI with Liquid Glass needs the macOS 26 SDK (Xcode 26 or newer).
+    runs-on: macos-26
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: xcodebuild -version && swift --version
+      - run: swift format lint --strict -r Sources Package.swift
+      - run: swift build -Xswiftc -warnings-as-errors
+      - run: ./bundle.sh release
+
   # Single required check for branch protection: passes only if every job above passed.
   ci-ok:
     name: CI OK
     if: always()
-    needs: [lint, test, build]
+    needs: [lint, test, build, app]
     runs-on: ubuntu-latest
     permissions: {}
     steps:

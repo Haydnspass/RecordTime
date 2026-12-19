@@ -116,6 +116,10 @@ Data and evaluation foundations:
   - `recordtime.accompany.Steer` is a stateless adapter for the accompaniment
     controller: score position (quarters) to recording seconds through the bar map,
     and tempo (quarters per second) to stretch rate, `qps / recording_qps(position)`.
+- **Mac app** (`app/`, SwiftUI): the playing view (large bar number, beat, rehearsal mark,
+  tempo, what comes next), bookmarks you reach with keys or a page-turner pedal, and the
+  library, fed by `recordtime serve` (`recordtime.app`), which streams the follower's
+  position to the app. For now a fake follower plays a demo piece; see `app/README.md`.
 
 ## Development
 
