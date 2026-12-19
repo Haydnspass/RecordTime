@@ -32,6 +32,13 @@ class Mode(StrEnum):
     practice = "practice"
 
 
+class StretchMethod(StrEnum):
+    """Time-stretching algorithm (mirrors ``recordtime.accompany.Method``)."""
+
+    pv = "pv"
+    wsola = "wsola"
+
+
 @app.command()
 def info(score: Annotated[Path, typer.Argument(exists=True, dir_okay=False)]) -> None:
     """Print a short summary of a score file."""
@@ -585,3 +592,129 @@ def accompany_align(
     if low := bar_map.low_confidence():
         typer.echo(f"worth a listen ({len(low)} bars): {', '.join(low[:40])}")
     typer.echo(f"wrote {out}")
+
+
+def _parse_seek(spec: str) -> tuple[float, float]:
+    try:
+        at, to = (float(v) for v in spec.split("="))
+    except ValueError:
+        raise typer.BadParameter(f"{spec!r}: expected AT=TO in seconds") from None
+    return at, to
+
+
+@accompany_app.command("stretch")
+def accompany_stretch(
+    audio: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="Recording.")],
+    out: Annotated[Path, typer.Argument(dir_okay=False, help="Output file (.wav or .flac).")],
+    rate: Annotated[
+        float, typer.Option(min=0.25, max=2.0, help="Playback rate (0.5 = half speed).")
+    ] = 1.0,
+    to_rate: Annotated[
+        float | None,
+        typer.Option(min=0.25, max=2.0, help="Ramp linearly from --rate to this over the excerpt."),
+    ] = None,
+    start: Annotated[float, typer.Option(min=0, help="Excerpt start in the recording (s).")] = 0.0,
+    duration: Annotated[
+        float | None, typer.Option(min=0, help="Excerpt length in the recording (s).")
+    ] = None,
+    seek: Annotated[
+        list[str] | None,
+        typer.Option(help="AT=TO: at output second AT jump to excerpt second TO; repeatable."),
+    ] = None,
+    method: Annotated[StretchMethod, typer.Option(help="Algorithm.")] = StretchMethod.pv,
+    block: Annotated[int, typer.Option(min=16, help="Block size in samples.")] = 512,
+) -> None:
+    """Play a recording at a fixed or ramped rate (constant pitch) into a file, to listen."""
+    import time  # noqa: PLC0415
+
+    import numpy as np  # noqa: PLC0415
+    import soundfile as sf  # noqa: PLC0415
+
+    from recordtime.accompany import make_stretcher  # noqa: PLC0415
+
+    sample_rate = sf.info(str(audio)).samplerate
+    frames = -1 if duration is None else round(duration * sample_rate)
+    source, _ = sf.read(
+        str(audio), start=round(start * sample_rate), frames=frames, dtype="float32", always_2d=True
+    )
+    if not len(source):
+        raise typer.BadParameter("the excerpt is empty", param_hint="--start/--duration")
+    seeks = sorted(_parse_seek(s) for s in seek or [])
+    stretcher = make_stretcher(np.asarray(source, dtype=np.float32), sample_rate, method.value)
+    end_rate = rate if to_rate is None else to_rate
+    max_blocks = round(len(source) / 0.25 / block) + 2 * len(seeks) * sample_rate // block + 4
+    blocks, elapsed = [], 0.0
+    for b in range(max_blocks):
+        if stretcher.finished:
+            break
+        while seeks and b * block >= seeks[0][0] * sample_rate:
+            stretcher.seek(seeks.pop(0)[1] * sample_rate)
+        progress = min(max(stretcher.position / len(source), 0.0), 1.0)
+        t0 = time.perf_counter()
+        blocks.append(stretcher.process(block, rate + (end_rate - rate) * progress))
+        elapsed += time.perf_counter() - t0
+    y = np.concatenate(blocks)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sf.write(str(out), y if y.shape[1] > 1 else y[:, 0], sample_rate)
+    seconds = len(y) / sample_rate
+    typer.echo(
+        f"{len(source) / sample_rate:.1f} s -> {seconds:.1f} s ({method.value}), "
+        f"realtime factor {seconds / max(elapsed, 1e-9):.0f}x, "
+        f"latency {stretcher.latency} samples ({1000 * stretcher.latency / sample_rate:.0f} ms)"
+    )
+    typer.echo(f"wrote {out}")
+
+
+@accompany_app.command("stretch-bench")
+def accompany_stretch_bench(
+    sample_rate: Annotated[int, typer.Option("--sr", min=8000)] = 44100,
+    channels: Annotated[int, typer.Option(min=1)] = 2,
+    seconds: Annotated[float, typer.Option(min=1)] = 20.0,
+) -> None:
+    """Realtime factor of the stretchers (output seconds per second of compute)."""
+    from recordtime.accompany.stretch import Method, realtime_factor  # noqa: PLC0415
+
+    typer.echo(f"{sample_rate} Hz, {channels} ch, a new rate every block")
+    blocks = (128, 256, 512, 1024)
+    typer.echo("method  " + "".join(f"{f'block {b}':>12}" for b in blocks))
+    for method in Method:
+        factors = [
+            realtime_factor(
+                method, sample_rate=sample_rate, channels=channels, block=b, seconds=seconds
+            )
+            for b in blocks
+        ]
+        typer.echo(f"{method.value:<8}" + "".join(f"{f:>11.0f}x" for f in factors))
+
+
+@app.command()
+def serve(
+    port: Annotated[int, typer.Option(min=0, max=65535, help="Port on 127.0.0.1.")] = 8765,
+    fake: Annotated[
+        bool, typer.Option(help="Demo follower instead of the microphone (the only one yet).")
+    ] = True,
+    autostart: Annotated[bool, typer.Option(help="Start following right away.")] = False,
+    watch_pid: Annotated[
+        int | None, typer.Option(help="Quit once this process (the desktop app) has exited.")
+    ] = None,
+) -> None:
+    """Run the backend the desktop app talks to (position stream on /events)."""
+    from recordtime.app.server import Hub, make_server, stop_when_gone  # noqa: PLC0415
+
+    if not fake:
+        typer.echo("Only the fake follower exists so far; run with --fake.", err=True)
+        raise typer.Exit(2)
+    hub = Hub()
+    server = make_server(hub, port)
+    if autostart:
+        hub.start()
+    if watch_pid is not None:
+        stop_when_gone(server, watch_pid)
+    typer.echo(f"recordtime backend on http://127.0.0.1:{server.server_address[1]}", err=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        hub.stop()
+        server.server_close()
