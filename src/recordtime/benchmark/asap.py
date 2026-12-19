@@ -36,6 +36,8 @@ class AsapPerformance:
     annotation_file: Path
     score_annotation_file: Path
     score_midi_file: Path
+    maestro_audio: str | None = None
+    """Path of the matching recording inside MAESTRO (v3), if there is one."""
 
     def beats(self) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
         """Annotated beats: performance time (s) and score position (quarters)."""
@@ -81,6 +83,9 @@ def midi_seconds_to_quarters(path: Path, seconds: NDArray[np.float64]) -> NDArra
     return out_ticks / mid.ticks_per_beat
 
 
+_MAESTRO_PREFIX = "{maestro}/"
+
+
 def asap_performances(root: Path, piece: str) -> list[AsapPerformance]:
     """All annotated performances of ``piece`` (an ASAP folder) under ``root``."""
     with (root / "metadata.csv").open(newline="") as f:
@@ -97,6 +102,8 @@ def asap_performances(root: Path, piece: str) -> list[AsapPerformance]:
             annotation_file=root / r["performance_annotations"],
             score_annotation_file=root / r["midi_score_annotations"],
             score_midi_file=root / r["midi_score"],
+            maestro_audio=r.get("maestro_audio_performance", "").removeprefix(_MAESTRO_PREFIX)
+            or None,
         )
         for r in rows
     ]

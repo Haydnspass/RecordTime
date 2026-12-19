@@ -28,21 +28,22 @@ from recordtime.audio import (
     FluidSynthPiano,
     render_notes,
 )
-from recordtime.benchmark.asap import asap_performances
+from recordtime.audio.render import load_audio
+from recordtime.benchmark.asap import AsapPerformance, asap_performances
 from recordtime.midi import read_midi_notes, read_midi_pedal
 from recordtime.score import load_score
 from recordtime.simulate import SimulationConfig, simulate_performance
 from recordtime.trajectory import Trajectory
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable, Mapping, Sequence
 
     from numpy.typing import NDArray
 
     from recordtime.audio.render import Renderer
 
 MANIFEST = "manifest.json"
-FORMAT_VERSION = 3
+FORMAT_VERSION = 4
 DEFAULT_QPM = 72.0
 
 
@@ -54,7 +55,9 @@ class CaseKind(StrEnum):
     practice = "practice"
     """Simulated practice session: stops, restarts, jumps, slow passages, mistakes."""
     real = "real"
-    """Real performance MIDI (ASAP), evaluated at annotated beats."""
+    """Real performance MIDI (ASAP), evaluated at annotated beats; audio is rendered."""
+    recorded = "recorded"
+    """The same real performances with their recorded audio (MAESTRO); audio only."""
 
 
 @dataclass(frozen=True)
@@ -71,6 +74,8 @@ class Case:
     qpm: float
     """Typical tempo of the piece (quarters per minute), known to followers."""
     audio: str | None = None
+    group: str = ""
+    """Which set the piece belongs to, e.g. ``val``, ``test`` or ``own``."""
     meta: dict[str, object] = field(default_factory=dict)
 
     def load_truth(self, root: Path) -> tuple[Trajectory, NDArray[np.float64]]:
@@ -178,6 +183,22 @@ def _save_truth(path: Path, traj: Trajectory, eval_times: NDArray[np.float64]) -
     )
 
 
+def _copy_recording(src: Path, dest: Path, sample_rate: int) -> float:
+    """Store a recording as mono FLAC at ``sample_rate``; returns its duration."""
+    import soundfile as sf  # noqa: PLC0415
+    from scipy.signal import resample_poly  # noqa: PLC0415
+
+    audio, rate = load_audio(src)
+    if rate != sample_rate:
+        g = np.gcd(rate, sample_rate)
+        audio = resample_poly(audio, sample_rate // g, rate // g).astype(np.float32)
+    peak = float(np.max(np.abs(audio), initial=0.0))
+    if peak > 1.0:
+        audio /= peak
+    sf.write(dest, audio, sample_rate)
+    return len(audio) / sample_rate
+
+
 def make_renderer_factory(
     soundfonts: Sequence[Path] = (),
 ) -> Callable[[int, np.random.Generator], Renderer]:
@@ -199,8 +220,10 @@ class _Builder:
         renderer: Callable[[int, np.random.Generator], Renderer] | None,
         sample_rate: int,
         log: Callable[[str], None],
+        groups: Mapping[str, str],
     ) -> None:
         self.root = root
+        self.groups = groups
         self.renderer = renderer
         self.sample_rate = sample_rate
         self.log = log
@@ -227,6 +250,7 @@ class _Builder:
         rng: np.random.Generator,
         qpm: float,
         meta: dict[str, object],
+        recording: Path | None = None,
     ) -> None:
         case_dir = self.root / piece / case_id
         case_dir.mkdir(parents=True, exist_ok=True)
@@ -235,7 +259,11 @@ class _Builder:
         _save_truth(case_dir / "truth.npz", traj, eval_times)
         audio = None
         duration = float(traj.segments[-1].end_time)
-        if self.renderer is not None:
+        if recording is not None:
+            audio_path = case_dir / "performance.flac"
+            duration = max(duration, _copy_recording(recording, audio_path, self.sample_rate))
+            audio = audio_path.relative_to(self.root).as_posix()
+        elif self.renderer is not None:
             renderer = self.renderer(len(self.cases), rng)
             rendered = render_notes(
                 read_midi_notes(midi),
@@ -261,10 +289,36 @@ class _Builder:
                 duration_s=duration,
                 qpm=qpm,
                 audio=audio,
+                group=self.groups.get(piece, ""),
                 meta=meta,
             )
         )
         self.log(f"{piece}/{case_id}: {kind}, {duration:.0f} s")
+
+
+_Annotated = tuple[AsapPerformance, "NDArray[np.float64]", "NDArray[np.float64]"]
+
+
+def _usable_performances(
+    asap_root: Path, folder: str, max_n: int | None, log: Callable[[str], None]
+) -> list[_Annotated]:
+    """Performances of an ASAP piece with beats paired to the score; recorded first."""
+    perfs = asap_performances(asap_root, folder)
+    try:
+        load_score(perfs[0].score_file)
+    except Exception as exc:  # a score partitura cannot read
+        log(f"skipping {folder}: score does not load ({exc})")
+        return []
+    annotated: list[_Annotated] = []
+    for perf in perfs:
+        try:
+            annotated.append((perf, *perf.beats()))
+        except ValueError as exc:  # beats that cannot be paired with the score
+            log(f"skipping {folder}/{perf.name}: {exc}")
+    if not annotated:
+        log(f"skipping {folder}: no usable performance")
+    annotated.sort(key=lambda a: a[0].maestro_audio is None)
+    return annotated[:max_n] if max_n is not None else annotated
 
 
 def build_benchmark(
@@ -273,6 +327,10 @@ def build_benchmark(
     *,
     asap_root: Path | None = None,
     asap_pieces: Sequence[str] = (),
+    maestro_root: Path | None = None,
+    groups: Mapping[str, str] | None = None,
+    max_real_per_piece: int | None = None,
+    simulate_asap: bool = False,
     n_performance: int = 4,
     n_practice: int = 4,
     renderer: Callable[[int, np.random.Generator], Renderer] | None = None,
@@ -290,6 +348,13 @@ def build_benchmark(
         asap_pieces: ASAP folders (e.g. ``Chopin/Ballades/1``) whose real performances
             to include. A simulated piece with the same score name (the folder as a slug,
             e.g. ``chopin-ballades-1``) gets its simulation tempo from them.
+        maestro_root: Local MAESTRO v3 folder. Real performances whose recording is
+            there are added again as ``recorded`` cases, with that audio.
+        groups: Group label per piece (name or ASAP folder), e.g. its split; results
+            are summarized per group.
+        max_real_per_piece: Keep at most this many real performances per ASAP piece,
+            preferring those with a recording.
+        simulate_asap: Also simulate run-throughs and practice on the ASAP scores.
         n_performance: Simulated run-throughs per piece.
         n_practice: Simulated practice sessions per piece.
         renderer: Makes the renderer for each case (see :func:`make_renderer_factory`);
@@ -304,21 +369,22 @@ def build_benchmark(
     if asap_pieces and asap_root is None:
         msg = "asap_pieces needs asap_root"
         raise ValueError(msg)
-    builder = _Builder(root, renderer=renderer, sample_rate=sample_rate, log=log)
+    groups = {slug(k): v for k, v in (groups or {}).items()}
+    builder = _Builder(root, renderer=renderer, sample_rate=sample_rate, log=log, groups=groups)
     rng = np.random.default_rng(seed)
     real_qpm: dict[str, float] = {}
+    simulate = list(pieces)
 
     for folder in asap_pieces:
         assert asap_root is not None
         piece = slug(folder)
-        perfs = asap_performances(asap_root, folder)
-        builder.copy_score(piece, perfs[0].score_file)
-        annotated = []
-        for perf in perfs:
-            try:
-                annotated.append((perf, *perf.beats()))
-            except ValueError as exc:  # beats that cannot be paired with the score
-                log(f"skipping {folder}/{perf.name}: {exc}")
+        annotated = _usable_performances(asap_root, folder, max_real_per_piece, log)
+        if not annotated:
+            continue
+        score_file = annotated[0][0].score_file
+        builder.copy_score(piece, score_file)
+        if simulate_asap and piece not in {spec.name for spec in simulate}:
+            simulate.append(PieceSpec(piece, score_file))
         tempi = [60 * (q[-1] - q[0]) / (t[-1] - t[0]) for _, t, q in annotated]
         real_qpm[piece] = float(np.median(tempi))
         for (perf, times, _), case_rng in zip(annotated, rng.spawn(len(annotated)), strict=True):
@@ -333,8 +399,26 @@ def build_benchmark(
                 qpm=real_qpm[piece],
                 meta={"source": "asap", "performance": perf.name, "beats": len(times)},
             )
+            recording = (
+                maestro_root / perf.maestro_audio
+                if maestro_root is not None and perf.maestro_audio
+                else None
+            )
+            if recording is not None and recording.is_file():
+                builder.add(
+                    piece=piece,
+                    case_id=f"recorded-{slug(perf.name)}",
+                    kind=CaseKind.recorded,
+                    write_midi=lambda p, src=perf.performance_file: shutil.copyfile(src, p),
+                    traj=perf.trajectory(),
+                    eval_times=_beats_with_notes(times, perf.performance_file),
+                    rng=case_rng,
+                    qpm=real_qpm[piece],
+                    meta={"source": "maestro", "performance": perf.name},
+                    recording=recording,
+                )
 
-    for spec in pieces:
+    for spec in simulate:
         score = load_score(spec.score)
         builder.copy_score(spec.name, spec.score)
         qpm = spec.qpm or real_qpm.get(spec.name, DEFAULT_QPM)
@@ -365,6 +449,8 @@ def build_benchmark(
             "audio": renderer is not None,
             "pieces": [{"name": p.name, "score": str(p.score), "qpm": p.qpm} for p in pieces],
             "asap_pieces": list(asap_pieces),
+            "maestro": maestro_root is not None,
+            "groups": dict(sorted(groups.items())),
         },
     )
     bench.save()

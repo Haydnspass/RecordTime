@@ -23,10 +23,22 @@ class Mode(StrEnum):
 @app.command()
 def info(score: Annotated[Path, typer.Argument(exists=True, dir_okay=False)]) -> None:
     """Print a short summary of a score file."""
+    from recordtime.repeats import ambiguous_events, repeated_sections  # noqa: PLC0415
     from recordtime.score import load_score  # noqa: PLC0415
 
     s = load_score(score)
     typer.echo(f"{s.name}: {len(s)} notes, {len(s.events)} events, {s.end:.1f} quarters")
+    reps = repeated_sections(s)
+    if reps:
+        typer.echo(
+            f"{len(reps)} repeated passage(s) of 8+ events; after a restart a follower may "
+            "not know which one is played (positions in quarters):"
+        )
+        for r in sorted(reps, key=lambda r: -r.quarters)[:10]:
+            a, b = r.first_span, r.second_span
+            typer.echo(f"  {a[0]:.1f}-{a[1]:.1f} = {b[0]:.1f}-{b[1]:.1f}  ({r.n_events} events)")
+    amb = ambiguous_events(s, context=4)
+    typer.echo(f"{amb.mean():.0%} of events look the same elsewhere after 4 events of context")
 
 
 @app.command()
@@ -179,6 +191,31 @@ def benchmark_build(
         list[str] | None,
         typer.Option("--asap-piece", help="ASAP folder with real performances to include."),
     ] = None,
+    split_file: Annotated[
+        Path | None,
+        typer.Option(exists=True, dir_okay=False, help="Piece split, e.g. splits/asap.json."),
+    ] = None,
+    splits: Annotated[
+        list[str] | None,
+        typer.Option("--split", help="Add every ASAP piece of this split (needs --split-file)."),
+    ] = None,
+    max_real_per_piece: Annotated[
+        int | None, typer.Option(min=1, help="At most this many real performances per piece.")
+    ] = None,
+    simulate_asap: Annotated[
+        bool, typer.Option(help="Also simulate run-throughs and practice on ASAP scores.")
+    ] = False,
+    score_group: Annotated[
+        str, typer.Option(help="Group of the --score pieces in the results.")
+    ] = "own",
+    maestro_root: Annotated[
+        Path | None,
+        typer.Option(
+            exists=True,
+            file_okay=False,
+            help="Local MAESTRO v3: add recorded audio of the ASAP performances.",
+        ),
+    ] = None,
     n_performance: Annotated[int, typer.Option(min=0, help="Run-throughs per piece.")] = 4,
     n_practice: Annotated[int, typer.Option(min=0, help="Practice sessions per piece.")] = 4,
     audio: Annotated[bool, typer.Option(help="Render audio for audio followers.")] = True,
@@ -200,8 +237,18 @@ def benchmark_build(
         build_benchmark,
         make_renderer_factory,
     )
+    from recordtime.benchmark.splits import read_split  # noqa: PLC0415
 
     pieces = [PieceSpec.parse(s) for s in scores or []]
+    groups = dict.fromkeys((p.name for p in pieces), score_group)
+    asap_pieces = list(asap_pieces or [])
+    if splits:
+        if split_file is None:
+            raise typer.BadParameter("--split needs --split-file", param_hint="--split")
+        assignment = read_split(split_file)
+        chosen = {f: g for f, g in assignment.items() if g in splits}
+        asap_pieces += sorted(set(chosen) - set(asap_pieces))
+        groups |= chosen
     for piece in pieces:
         if not piece.score.is_file():
             raise typer.BadParameter(f"no such file: {piece.score}", param_hint="--score")
@@ -211,7 +258,11 @@ def benchmark_build(
         out,
         pieces,
         asap_root=asap_root,
-        asap_pieces=asap_pieces or [],
+        asap_pieces=asap_pieces,
+        maestro_root=maestro_root,
+        groups=groups,
+        max_real_per_piece=max_real_per_piece,
+        simulate_asap=simulate_asap,
         n_performance=n_performance,
         n_practice=n_practice,
         renderer=make_renderer_factory(soundfonts or []) if audio else None,
@@ -220,6 +271,38 @@ def benchmark_build(
         log=typer.echo,
     )
     typer.echo(f"{len(bench.cases)} cases -> {out}")
+
+
+@bench_app.command("fetch-maestro")
+def benchmark_fetch_maestro(
+    out: Annotated[Path, typer.Argument(file_okay=False, help="Local MAESTRO folder.")],
+    asap_root: Annotated[
+        Path, typer.Option(exists=True, file_okay=False, help="Local copy of ASAP.")
+    ],
+    split_file: Annotated[
+        Path, typer.Option(exists=True, dir_okay=False, help="Piece split, e.g. splits/asap.json.")
+    ],
+    splits: Annotated[list[str], typer.Option("--split", help="Pieces of these splits.")],
+    max_per_piece: Annotated[
+        int | None, typer.Option(min=1, help="At most this many recordings per piece.")
+    ] = None,
+) -> None:
+    """Download the MAESTRO recordings of ASAP performances in the given splits."""
+    import csv  # noqa: PLC0415
+
+    from recordtime.benchmark.maestro import fetch_maestro_files  # noqa: PLC0415
+    from recordtime.benchmark.splits import read_split  # noqa: PLC0415
+
+    assignment = read_split(split_file)
+    per_piece: dict[str, list[str]] = {}
+    with (asap_root / "metadata.csv").open(newline="") as f:
+        for row in csv.DictReader(f):
+            audio = row.get("maestro_audio_performance", "")
+            if assignment.get(row["folder"]) in splits and audio:
+                per_piece.setdefault(row["folder"], []).append(audio.removeprefix("{maestro}/"))
+    files = sorted({a for v in per_piece.values() for a in v[:max_per_piece]})
+    typer.echo(f"{len(files)} recordings of {len(per_piece)} pieces")
+    fetch_maestro_files(out, files, log=typer.echo)
 
 
 @bench_app.command("run")
@@ -235,10 +318,21 @@ def benchmark_run(
     ] = None,
     kinds: Annotated[
         list[str] | None,
-        typer.Option("--kind", help="Only these case kinds: performance, practice, real."),
+        typer.Option(
+            "--kind", help="Only these case kinds: performance, practice, real, recorded."
+        ),
     ] = None,
     out: Annotated[Path | None, typer.Option(file_okay=False, help="Results directory.")] = None,
     jobs: Annotated[int, typer.Option("--jobs", "-j", min=1, help="Parallel runs.")] = 1,
+    score_soundfont: Annotated[
+        Path | None,
+        typer.Option(
+            exists=True,
+            dir_okay=False,
+            envvar="RECORDTIME_SOUNDFONT",
+            help="Piano audio followers synthesize the score with (not one used in build).",
+        ),
+    ] = None,
     grace_ms: Annotated[
         float,
         typer.Option(min=0, help="Reaction allowance: read reports this long after onsets."),
@@ -265,6 +359,7 @@ def benchmark_run(
             kinds=case_kinds,
             jobs=jobs,
             grace_s=grace_ms / 1e3,
+            score_soundfont=score_soundfont,
             log=typer.echo,
         )
     except ValueError as exc:
