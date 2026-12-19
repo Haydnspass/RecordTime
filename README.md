@@ -88,6 +88,30 @@ Data and evaluation foundations:
   soloist plays alone) the bars are spread over the silence up to the re-entry; bars the
   recording leaves out (optional cuts) are found as jumps and reported. Recordings stay
   local; only the bar map is meant to be kept.
+- **Time-stretching playback** (`recordtime.accompany.stretch`): plays the accompaniment
+  block by block at whatever rate the follower asks for, at constant pitch, in stereo
+  float32, with numpy/scipy only. `process(n, rate)` takes a new rate (0.25-2) every
+  block; `seek(sample)` jumps anywhere with a crossfade; `position` says which source
+  sample is being heard.
+  - default: a **phase vocoder** with identity phase locking and peak tracking (partials
+    stay coherent; both channels get one phase rotation, so the stereo image holds),
+    phase resets at transients (attacks stay sharp), and exact reconstruction at rate 1.
+    Frame 2048 / hop 512 at 44.1-48 kHz; latency from a block's rate or seek to hearing
+    it at most 1535 samples (35 ms at 44.1 kHz). A seek crossfades over 1536 samples.
+  - alternative: **WSOLA** (frame 1024, latency 23 ms, about twice as fast). It keeps
+    attacks crisper, but polyphonic sound has no single period to lock onto, so it tends
+    to make sustained chords warble and to double bits of attacks. On 40 s of the Rach 3
+    Intermezzo minus-one track the phase vocoder stays closer to the source spectrum
+    near rate 1, where practice mostly runs (log-spectral distance 0.7 against 0.8 dB at
+    0.9x and 1.1x), and at 1.6x (1.2 against 1.3 dB); the two tie at 0.8x and 1.25x,
+    and WSOLA is closer at 0.6x (1.1 against 1.2 dB). The phase vocoder is the default
+    for that, for its exact output at rate 1 and its stereo handling; listen to both
+    with `--method` before settling it.
+  - realtime factor on an M1 Max, stereo 44.1 kHz, a new rate every block:
+    phase vocoder ~35x, WSOLA ~70x (`recordtime accompany stretch-bench`).
+  - `recordtime.accompany.Steer` turns follower output (quarters, QPM) and a bar map
+    into a recording time and rate: the soloist's tempo over the recording's tempo
+    there, nudged to close small position errors over ~2 s; errors beyond 1 s seek.
 
 ## Development
 
@@ -145,6 +169,11 @@ uv run recordtime benchmark run bench/ -f mm-audio-arzt --kind practice
 # map a minus-one track to the orchestra part (here the second piano of a reduction)
 uv run recordtime accompany parts score.mxl
 uv run recordtime accompany align score.mxl minus-one.mp3 data/align/piece.json --part P2
+
+# listen to the stretcher: 45 s of the track ramped from 0.6x to 1.6x, with two jumps
+uv run recordtime accompany stretch minus-one.mp3 data/stretch/ramp.wav --duration 45 \
+    --rate 0.6 --to-rate 1.6 --seek 10=30 --seek 20=5 [--method wsola]
+uv run recordtime accompany stretch-bench
 ```
 
 Scores are given as `[name=]path[@qpm]`. A simulated piece named like an ASAP folder
