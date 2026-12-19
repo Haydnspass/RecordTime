@@ -34,6 +34,21 @@ def test_log_mel_is_causal_and_streamable():
     assert peak_band != silent_band
 
 
+@pytest.mark.parametrize("n_samples", [0, 1, 159, 160, 1023, 1024, 16_000, 16_037])
+def test_torch_log_mel_matches_numpy(n_samples: int):
+    """The on-device frontend gives the NumPy features, frame for frame."""
+    from recordtime.transcribe.features_torch import log_mel_torch
+
+    cfg = FeatureConfig()
+    rng = np.random.default_rng(n_samples)
+    audio = (0.3 * rng.standard_normal((2, n_samples))).astype(np.float32)
+    audio[1, : n_samples // 2] = 0.0  # silence too: log of the floor
+    got = log_mel_torch(torch.from_numpy(audio), cfg).numpy()
+    want = np.stack([log_mel(a, cfg) for a in audio])
+    assert got.shape == want.shape == (2, cfg.n_frames(n_samples), cfg.n_mels)
+    np.testing.assert_allclose(got, want, atol=5e-4, rtol=1e-5)
+
+
 def test_note_targets_with_pedal_and_clip_start():
     # A4 struck at 0.10 s, released at 0.30 s while the pedal is down until 0.50 s;
     # C4 struck before the clip (-0.2 s) and still sounding
@@ -109,7 +124,7 @@ def test_training_runs_and_learns(tmp_path: Path, toy_score_midi: Path):
     pairs = benchmark_pairs([bench.root])
     assert len(pairs) == 2
     data = ClipDataset(pairs, n_frames=100, n_items=4)
-    feats, targets = data[0]
+    feats, targets, _gain = data[0]
     assert feats.shape == (100, 229)
     assert targets["onset"].shape == (100, 88)
     assert torch.equal(data[0][0], feats)  # reproducible
@@ -122,6 +137,12 @@ def test_training_runs_and_learns(tmp_path: Path, toy_score_midi: Path):
         val_seconds=5,
         model=ModelConfig(channels=4, hidden=16),
     )
+    audio, _, gain = ClipDataset(pairs, n_frames=100, n_items=4, raw_audio=True)[0]
+    assert gain == _gain
+    from recordtime.transcribe.features_torch import log_mel_torch
+
+    on_device = log_mel_torch(audio[None])[0, 10:110] + gain
+    np.testing.assert_allclose(on_device.numpy(), (feats + gain).numpy(), atol=5e-4, rtol=1e-5)
     best = train(pairs[:1], pairs[1:], tmp_path / "run", config, device="cpu", log=lambda _: None)
     assert best.is_file()
     assert len((tmp_path / "run" / "history.jsonl").read_text().splitlines()) == 2
@@ -153,3 +174,11 @@ def test_loss_weights_rare_positives():
     hit["onset"][0, 50, 40] = 6.0
     # getting the one onset right must matter, not vanish in the average
     assert loss(never, targets, 0)["onset"] > 5 * loss(hit, targets, 0)["onset"]
+
+
+def test_make_tracker():
+    from recordtime.transcribe.tracking import make_tracker
+
+    assert make_tracker("none", "run", {}) is None
+    with pytest.raises(ValueError, match="unknown tracker"):
+        make_tracker("tensorboard", "run", {})

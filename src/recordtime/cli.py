@@ -466,21 +466,32 @@ def transcribe_train(
     batch_size: Annotated[int, typer.Option(min=1)] = 16,
     eval_every: Annotated[int, typer.Option(min=1)] = 1000,
     lookahead: Annotated[int, typer.Option(min=0, help="Frames of future audio (10 ms).")] = 3,
+    channels: Annotated[int, typer.Option(min=1, help="Convolution channels.")] = 48,
+    hidden: Annotated[int, typer.Option(min=1, help="Recurrent layer size.")] = 256,
     workers: Annotated[int, typer.Option(min=0, help="Data loading processes.")] = 4,
     device: Annotated[str, typer.Option(help="auto, mps, cuda or cpu.")] = "auto",
     resume: Annotated[bool, typer.Option(help="Continue from OUT/last.pt if present.")] = False,
     audio_cache: Annotated[
         Path, typer.Option(file_okay=False, help="Where to keep 16 kHz copies of the audio.")
     ] = Path("data/cache/audio-16k"),
+    device_features: Annotated[
+        bool, typer.Option(help="Compute log-mel features on the training device.")
+    ] = True,
+    tracker: Annotated[
+        str, typer.Option(envvar="RECORDTIME_TRACKER", help="none, mlflow or wandb.")
+    ] = "none",
     seed: int = 0,
 ) -> None:
     """Train the transcriber on rendered and recorded benchmark audio."""
+    from dataclasses import asdict  # noqa: PLC0415
+
     from recordtime.transcribe.data import (  # noqa: PLC0415
         benchmark_pairs,
         cache_audio,
         maestro_pairs,
     )
     from recordtime.transcribe.model import ModelConfig  # noqa: PLC0415
+    from recordtime.transcribe.tracking import make_tracker  # noqa: PLC0415
     from recordtime.transcribe.train import TrainConfig, train  # noqa: PLC0415
 
     config = TrainConfig(
@@ -488,8 +499,9 @@ def transcribe_train(
         batch_size=batch_size,
         eval_every=eval_every,
         workers=workers,
+        device_features=device_features,
         seed=seed,
-        model=ModelConfig(lookahead=lookahead),
+        model=ModelConfig(lookahead=lookahead, channels=channels, hidden=hidden),
     )
     train_pairs = benchmark_pairs(train_benchmarks)
     if maestro_list is not None:
@@ -499,15 +511,21 @@ def transcribe_train(
     val_pairs = benchmark_pairs(val_benchmarks, kinds=val_kind)
     train_pairs = cache_audio(train_pairs, audio_cache, jobs=DEFAULT_JOBS, log=typer.echo)
     val_pairs = cache_audio(val_pairs, audio_cache, jobs=DEFAULT_JOBS, log=typer.echo)
-    best = train(
-        train_pairs,
-        val_pairs,
-        out,
-        config,
-        device=device,
-        resume=resume,
-        log=typer.echo,
-    )
+    run = make_tracker(tracker, out.name, {k: str(v) for k, v in asdict(config).items()})
+    try:
+        best = train(
+            train_pairs,
+            val_pairs,
+            out,
+            config,
+            device=device,
+            resume=resume,
+            log=typer.echo,
+            tracker=run,
+        )
+    finally:
+        if run is not None:
+            run.close()
     typer.echo(f"best checkpoint: {best}")
 
 

@@ -1,0 +1,22 @@
+# CPU job on the k3s home base: render a benchmark corpus straight into the bucket.
+#   sky jobs launch sky/render.yaml --env SHA=$(git rev-parse HEAD) --env ARGS="..."
+name: recordtime-render
+envs:
+  SHA: latest
+  BUCKET: recordtime
+  CORPUS: train-rendered
+  ARGS: ""   # `benchmark build` arguments (pieces, split, ...)
+  RECORDTIME_SOUNDFONT: /soundfonts/piano.sf2
+resources:
+  infra: kubernetes
+  cpus: 3
+  image_id: docker:ghcr.io/haydnspass/recordtime:${SHA}-cpu
+file_mounts:
+  /soundfonts:
+    source: r2://${BUCKET}/soundfonts
+    mode: MOUNT_CACHED
+  /data/corpora:
+    source: r2://${BUCKET}/corpora
+    mode: MOUNT_CACHED
+run: |
+  recordtime benchmark build /data/corpora/${CORPUS} ${ARGS}

@@ -1,0 +1,42 @@
+# Helm values for the SkyPilot API server on the k3s home base.
+#   helm repo add skypilot https://helm.skypilot.co
+#   helm upgrade --install skypilot skypilot/skypilot-nightly --devel \
+#     -n skypilot --create-namespace -f infra/k8s/skypilot-values.yaml
+# Cloud credentials are Kubernetes secrets created beforehand (see README, "Secrets").
+apiService:
+  # Small node: keep the API server light.
+  resources:
+    requests: {cpu: "500m", memory: "1Gi"}
+    limits: {memory: "2Gi"}
+  # Basic auth on the ingress; the htpasswd secret is created from the README.
+  config: |
+    allowed_clouds: [runpod, vast, kubernetes]
+    jobs:
+      controller:
+        resources:
+          cloud: kubernetes
+          cpus: 1+
+
+ingress:
+  enabled: true
+  authSecret: skypilot-basic-auth
+  # Expose on the node's IP via k3s' Traefik; restrict at the Hetzner firewall.
+
+storage:
+  enabled: true
+  size: 10Gi
+
+runpodCredentials:
+  enabled: true
+  runpodSecretName: runpod-credentials
+
+vastCredentials:
+  enabled: true
+  vastSecretName: vast-credentials
+
+r2Credentials:
+  enabled: true
+  r2SecretName: r2-credentials
+
+kubernetesCredentials:
+  useApiServerCluster: true

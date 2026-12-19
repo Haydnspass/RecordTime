@@ -1,0 +1,12 @@
+.git
+.venv
+.github
+data
+runs
+infra
+sky
+**/__pycache__
+**/*.sf2
+**/*.pt
+*.tfstate*
+.terraform

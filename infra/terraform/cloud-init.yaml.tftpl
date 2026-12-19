@@ -1,0 +1,9 @@
+#cloud-config
+package_update: true
+packages: [curl]
+runcmd:
+  - >-
+    curl -sfL https://get.k3s.io |
+    INSTALL_K3S_VERSION='${k3s_version}'
+    sh -s - server --write-kubeconfig-mode 0600
+    --tls-san "$(curl -s http://169.254.169.254/hetzner/v1/metadata/public-ipv4)"
